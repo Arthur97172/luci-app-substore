@@ -11,34 +11,31 @@ group them, then re-emit them in a format your client can consume.
 ## Installation
 
 > The version in the package name must match `PKG_VERSION` / `PKG_RELEASE` in the
-> [Makefile](Makefile) (currently `2.7.3-r2`).
+> [Makefile](Makefile) (currently `2.7.3-r3`).
 
 **Minimum supported: OpenWrt / ImmortalWrt 23.05** (older releases are out of scope).
 
 opkg (OpenWrt / ImmortalWrt 24.10 and earlier):
 
 ```bash
-opkg install luci-app-substore-2.7.3-r2.ipk
+opkg install luci-app-substore_*.ipk
+# Simplified Chinese UI needs the translation package as well
+opkg install luci-i18n-substore-zh-cn_*.ipk
 ```
 
-apk (OpenWrt / ImmortalWrt 25.12+):
+OpenWrt 25.12 and newer (apk):
 
 ```bash
-apk add --allow-untrusted luci-app-substore-2.7.3-r2.apk
+apk add --allow-untrusted luci-app-substore-*.apk
+# Simplified Chinese UI needs the translation package as well
+apk add --allow-untrusted luci-i18n-substore-zh-cn-*.apk
 ```
 
-The Simplified Chinese UI needs a **separately installed** translation package —
-the main package ships no translations, so the UI stays English without it:
-
-```bash
-opkg install luci-i18n-substore-zh-cn_*.ipk                 # 24.10 and earlier
-apk add --allow-untrusted luci-i18n-substore-zh-cn_*.apk    # 25.12+
-```
-
-> Its version comes from the `po/` commit time (LuCI's `PKG_PO_VERSION`), so it
-> does not share the main package's `2.7.3-r2`; install it by filename wildcard.
-> Set the LuCI language to Simplified Chinese afterwards — the package's
-> uci-defaults adds it to `luci.languages` automatically.
+> The main package ships no translations, so the UI stays English without the
+> translation package. Its version comes from the `po/` commit time (LuCI's
+> `PKG_PO_VERSION`), so it does not share the main package's version; install it by
+> filename wildcard. Set the LuCI language to Simplified Chinese afterwards — the
+> package's uci-defaults adds it to `luci.languages` automatically.
 
 Then open LuCI: **Services → Subscriptions**.
 

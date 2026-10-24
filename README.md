@@ -13,32 +13,29 @@
 ## 安装
 
 > 包名中的版本号必须与 [Makefile](Makefile) 的 `PKG_VERSION` / `PKG_RELEASE` 保持一致
-> （当前 `2.7.3-r2`）。
+> （当前 `2.7.3-r3`）。
 
 **最低支持 OpenWrt / ImmortalWrt 23.05**（更早的版本不在支持范围内）。
 
 opkg（OpenWrt / ImmortalWrt 24.10 及更早）：
 
 ```bash
-opkg install luci-app-substore-2.7.3-r2.ipk
+opkg install luci-app-substore_*.ipk
+# 中文界面需额外安装翻译包
+opkg install luci-i18n-substore-zh-cn_*.ipk
 ```
 
-apk（OpenWrt / ImmortalWrt 25.12+）：
+OpenWrt 25.12 及更新版本（apk）：
 
 ```bash
-apk add --allow-untrusted luci-app-substore-2.7.3-r2.apk
+apk add --allow-untrusted luci-app-substore-*.apk
+# 中文界面需额外安装翻译包
+apk add --allow-untrusted luci-i18n-substore-zh-cn-*.apk
 ```
 
-简体中文界面需要**单独安装**翻译包 —— 主包不含译文，未装时界面为英文：
-
-```bash
-opkg install luci-i18n-substore-zh-cn_*.ipk                 # 24.10 及更早
-apk add --allow-untrusted luci-i18n-substore-zh-cn_*.apk    # 25.12+
-```
-
-> 翻译包的版本号由 `po/` 目录的提交时间推导（LuCI 的 `PKG_PO_VERSION`），
-> 与主包的 `2.7.3-r2` 不同名，按文件名通配安装即可。装好后 LuCI 语言设为
-> 「简体中文」即生效（该包的 uci-defaults 会自动把它加进 `luci.languages`）。
+> 主包不含译文，未装翻译包时界面为英文。翻译包的版本号由 `po/` 目录的提交时间推导
+> （LuCI 的 `PKG_PO_VERSION`），与主包不同名，按文件名通配安装即可。装好后 LuCI
+> 语言设为「简体中文」即生效（该包的 uci-defaults 会自动把它加进 `luci.languages`）。
 
 然后在 LuCI 菜单打开：**服务 → 订阅**。
 
