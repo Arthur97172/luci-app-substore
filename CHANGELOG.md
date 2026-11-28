@@ -2,6 +2,97 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.0-r1] - 后端整体迁移到 ucode；最低版本 24.10；主题适配
+
+**后端整体由 Lua 迁移到 ucode**（用户决定，推翻 2.7.4-r1 的「不迁移」结论）：
+
+- 核心库 18 个模块：`root/usr/share/substore/*.lua` →
+  `root/usr/share/ucode/substore/*.uc`；一个模块一个文件，接口与错误返回
+  （`[value, err]`）保持与 Lua 版一致，实现按 ucode 的 `try/catch`、数组/对象
+  区分与 `regexp()` 重写
+- 控制器：`controller/admin/substore.lua` → `luci/controller/admin/substore.uc`
+  （menu.d 的 `module` / `function` 指向 ucode 模块）
+- 模板：7 个 `.htm` → `.ut`，另加 `common.ut` 共用样式；`view.uc` 提供模板侧
+  辅助（查询串取值、时间格式化、注入脚本的 JSON 编码）
+- cron：`substore-cron.sh` 内嵌的 Lua 片段换成 ucode，统计与退出码语义不变
+  （逐条失败写 stderr，`N ok, M failed` 结果行缺失按失败处理）
+- 依赖：`luci-lua-runtime + luci-compat` → `luci-base + ucode-mod-fs +
+  ucode-mod-math`；**最低支持版本由 23.05 提高到 24.10**
+- 仓库删除全部 Lua 源码与安装规则；本地 Lua 测试目录不再随仓库发布
+  （`.gitignore` 加入 `/tests/`）
+
+**主题适配**
+
+- 页面颜色优先取主题 CSS 变量，并带第二层回退；三个主题各按自己实际提供的
+  变量取值：
+
+  | 主题 | 使用的变量 |
+  | --- | --- |
+  | luci-theme-bootstrap（24.10 / 25.12 默认） | `--error-color-high` / `--text-color-medium` / `--primary-color-high` / `--border-color-low` |
+  | luci-theme-argon 3.x | `--muted-text` / `--link-color` / `--primary-color-high` / `--text-color-low`（`--border-color-low`）；错误色没有可作小字文字的变量，用兜底色（argon 只有品牌色 `--danger`） |
+  | luci-theme-argon 2.x | `--text-color-low`（2.4.x）/ `--primary`；2.2 / 2.3 缺失的变量落到代码内的兜底色 |
+
+- 亮/暗自动跟随 `prefers-color-scheme`；argon 的自动模式（无 `data-argon-mode`）
+  走媒体查询，手动模式（`data-argon-mode="light"|"dark"`）由属性选择器覆盖，
+  用户无需在本应用里切换
+- 提示框 / 行闪烁的底色改为半透明色自己叠加，不用 `--error-color-low` /
+  `--success-color-low` / `--error-bg` / `--success-bg`——这些是配白字的实心
+  底色（按钮、徽章），拿来当浅底纹会变成红底红字（实测对比度 1.25）
+- 成功 / 错误小字改用可读的按模式切换颜色：bootstrap 用其
+  `--error-color-high`；argon 的 `--danger` / `--success` 是品牌色，亮色下
+  作小字对比度不足（1.87 / 2.98），因此错误色与成功色都用代码内的兜底色
+- 对比度实测（WCAG，计算样式）：argon 3.1.2 亮/暗下错误 5.2 / 9.75、成功
+  4.63 / 10.18、提示框 4.34 / 9.44；bootstrap 错误文字沿用主题自身配色
+  3.98 / 3.91（浅红底纹上 3.3～3.8），成功色 5.0 左右
+- `nodeform.js` 节点行的边框改用 `--border-color-low`，暗色下不再是亮灰线
+- 布局随主题检查一并修正：表头 `white-space: nowrap` + 表格 `width: 100%`，
+  避免窄列把表头挤成竖排单字；操作列改 flex 折行（`min-width: 10rem`），
+  窄屏下按钮不再一字一行；订阅列表操作列加 `substore-actions` 类
+
+**修复（迁移中发现）**
+
+- ucode 模板引擎会裁掉 `{%` / `%}` 两侧的空格（`lstrip_blocks` / `trim_blocks`，
+  源码级核实：只裁空格与制表符，不裁换行；`{{ }}` 不受影响）。条件属性
+  （`selected` / `checked` / `disabled`）此前被渲染成 `value=""selected=...`
+  这类无分隔写法，现把空格写进块体内部（`{% if (c): %} selected="selected"{% endif %}`），
+  31 处条件属性全部修正
+- 下载文件名过滤器在 musl/TRE 上不能写 `\-`（"Invalid character range"），
+  改为连字符置于字符类末尾
+- `view.uc` 的注入脚本 JSON 编码不能用 `json()`（ucode 的 `json()` 只负责解析，
+  传对象会报错），改用 `sprintf('%J')` 并把全部 `<` 转义为 `<`
+- `replace()` 配合 `regexp()` 时默认只替换第一处，重命名规则会只改名字里的第一个
+  匹配；改为显式带 `g` 标志，恢复 Lua `gsub` 的全局替换语义。重命名规则本身
+  由 Lua 模式改为 POSIX ERE（分组内 `|` 现在是「或」，`\d` / `\w` / `\s`
+  仍会被翻译），页面帮助与中英文 README 同步改写
+
+**数据与兼容**
+
+- 数据目录、`subscriptions.json` 结构、下载链接格式均不变：从 Lua 版升级无需
+  迁移数据；Lua 版安装的文件由包管理器在升级时清理
+- 新增 8 条界面 msgid 的中文译文（`Last updated` / `Remaining traffic` /
+  `Remaining time` / `Schedule` / `Testing...` / `Test failed` /
+  `Parse error` / `Fail`）
+
+**文档**
+
+- `UCODE_MIGRATION.md` 标记为「已执行」，保留评估作决策记录；
+  `ARCHITECTURE.md` / `PLAN.md` / `SECURITY.md` / `TESTING.md` / `BUILD.md`
+  与中英文 README 同步改为 ucode 与 24.10 基线
+
+### 影响
+
+**后端实现整体替换，功能与数据格式不变。** 版本号由 `2.7.4-r1` 更新为
+`2.8.0-r1`。已在 OpenWrt（ucode 2026.10.28 / luci-base 26.309）设备上逐页验证：
+列表 / 远程与本地订阅增删改 / 更新解析 / 组合订阅 / 批量删除 / 节点筛选编辑探测 /
+重命名规则（精确 / 正则 / 模板，含全局替换与捕获引用）/ 15 种输出 / 公开下载链接 /
+cron / ACL / token 校验 / 表单回显 / 中英文界面 / bootstrap 与 argon 3.x 主题。
+
+主题部分：在设备上装入 luci-theme-bootstrap 与 luci-theme-argon 3.1.2，用
+无头 Chromium 分别模拟 `prefers-color-scheme: light|dark` 与 argon 的
+`data-argon-mode`，逐页截图并读取计算样式核对对比度；argon 2.2 / 2.3 / 2.4.8
+的 CSS 从上游发行文件核对变量表（设备未装 2.x，未做实机截图，缺失变量由
+回退链覆盖）。
+
 ## [2.7.4-r1] - 修正 UCODE_MIGRATION.md 的错误前提（仅文档）
 
 `docs/UCODE_MIGRATION.md` 的初版评估建立在一条不成立的前提上：ucode 可以通过

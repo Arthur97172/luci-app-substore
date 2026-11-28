@@ -290,8 +290,8 @@ msgstr "重命名每行一条（# 开头为注释），规则自上而下逐条�
 msgid "OLD=NEW — exact match: renames only nodes named exactly OLD."
 msgstr "旧名称=新名称 —— 精确匹配：只改名字完全相同的节点。"
 
-msgid "PATTERN -> REPLACEMENT — regex: replaces matches in the name of every node (Lua patterns, not PCRE; $1 for captures)."
-msgstr "模式 -> 替换 —— 正则替换：替换所有节点名字中的匹配部分（Lua 模式，非 PCRE；捕获引用写 $1）。"
+msgid "PATTERN -> REPLACEMENT — regex: replaces matches in the name of every node (POSIX ERE, not PCRE; $1 for captures)."
+msgstr "模式 -> 替换 —— 正则替换：替换所有节点名字中的匹配部分（POSIX 扩展正则，非 PCRE；捕获引用写 $1）。"
 
 msgid "{server}_{port}_{proto} — placeholder template: renames every node unconditionally."
 msgstr "{server}_{port}_{proto} —— 占位符模板：无条件重命名所有节点。"
@@ -743,3 +743,27 @@ msgstr "Clash YAML"
 
 msgid "WireGuard .conf"
 msgstr "WireGuard .conf"
+
+msgid "Last updated"
+msgstr "更新时间"
+
+msgid "Remaining traffic"
+msgstr "剩余流量"
+
+msgid "Remaining time"
+msgstr "剩余时长"
+
+msgid "Schedule"
+msgstr "定时"
+
+msgid "Testing..."
+msgstr "测试中..."
+
+msgid "Test failed"
+msgstr "测试失败"
+
+msgid "Parse error"
+msgstr "解析错误"
+
+msgid "Fail"
+msgstr "失败"

@@ -1,6 +1,14 @@
 # 后端迁移评估：Lua → ucode
 
-> **状态**：评估已修订（2026-11-28），**未执行迁移**。结论：**当前无必要迁移**。
+> **状态**：**已执行**（2.8.0-r1，2026-11-28）。Lua 后端已整体替换为 ucode：
+> 核心库 18 个模块 → `root/usr/share/ucode/substore/*.uc`，控制器 →
+> `root/usr/share/ucode/luci/controller/admin/substore.uc`，7 个 `.htm` → `.ut`，
+> cron 内嵌 Lua → 内嵌 ucode；Makefile 依赖改为 `luci-base + ucode-mod-fs +
+> ucode-mod-math`，Lua 源码与本地 Lua 测试均不再随仓库发布。
+>
+> 下文是迁移前的成本评估（2026-11-28 修订版），保留作决策记录与新实现的行为
+> 来源。评估当时的结论是「无必要迁移」，用户随后明确要求整体迁移，该结论不再
+> 适用；实际执行时按第 5 节的路线推进，并在设备上逐项验证。
 >
 > 初版评估（阶段 4）把「ucode 可以通过 `include()` 复用 Lua 核心库」当作前提，
 > 并据此认为迁移成本集中在 5 个模板的胶水代码。该前提不成立：ucode 的
@@ -128,7 +136,7 @@ ucode 官方文档（`https://ucode-lang.org/ucode/module-core.html`）明确：
 7. **注释即规格**：`util.lua` / `http.lua` / `core.lua` 里的大量注释记录了实测过的
    边界与故障（SSRF 写法、原子写、锁回收、JSON inf 等）。重写最容易把这些修复丢掉。
 
-## 4. 结论：为什么当前不迁
+## 4. 评估当时的结论：为什么当时不迁（已被取代）
 
 **收益**（对用户几乎不可感知）：
 
@@ -150,9 +158,9 @@ ucode 官方文档（`https://ucode-lang.org/ucode/module-core.html`）明确：
 
 以上三条当前均不成立，因此**保持 Lua 实现与现有依赖**。
 
-## 5. 若将来迁移：建议路线
+## 5. 实际执行路线（2026-11-28 完成）
 
-按「能验证再迁移」原则分步，不一次性提交：
+按「能验证再迁移」原则分步推进：
 
 1. **POC**：用 SDK 里的 ucode 重写 `util` + `core` + cron 的最小闭环，读写同一份
    `/etc/substore/subscriptions.json`，跑通一次 `sync`，验证 `fs` / `json` /
@@ -164,7 +172,8 @@ ucode 官方文档（`https://ucode-lang.org/ucode/module-core.html`）明确：
 4. **最后迁控制器、模板、cron 与 Makefile 依赖**（新增 `ucode-mod-fs` / `socket` /
    `resolv` 等，去掉 `luci-lua-runtime` / `luci-compat`；安装路径按 ucode 版 LuCI
    规范调整）。
-5. **保留 Lua 分支与已发布版本**，设备上并行验证后再切换默认实现。
+5. **切换默认实现**：2.8.0-r1 删除 Lua 源码与安装规则，只保留 ucode 实现；
+   设备上完成逐页验证后升版本发布。
 
 ## 6. `.htm` → `.ut` 语法对照（保留作参考）
 

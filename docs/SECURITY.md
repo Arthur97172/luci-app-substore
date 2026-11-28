@@ -1,18 +1,17 @@
 # Security — luci-app-substore
 
 ## SSRF 防护
-- `http.lua` 下载前解析主机名，拒绝 localhost/内网/链路本地/保留地址
+- `http.uc` 下载前解析主机名，拒绝 localhost/内网/链路本地/保留地址
 - DNS 解析后二次校验，处理重定向
 - 仅允许 http/https 协议；端口限定 1–65535
 - **解析失败即拒绝（fail-closed）**：**有解析手段**却解析不出 IP 时不放行。
   检查的强度不能低于被检查者 —— `127.0.0.1.nip.io` 这类「公网可解析到内网」的域名，
   若在本机解析失败的那一刻被放行，curl 自己仍会把它解析到 127.0.0.1 并连上去。
-- **解析手段多级回退**：`nixio.getaddrinfo` → busybox `nslookup`。
-  `[2.6.8-r1]` 曾假设「本包依赖 luci-lua-runtime，后者硬依赖 luci-lib-nixio，
-  所以解析失败只意味着真的解析不了」——**该假设在部分设备上不成立**，
-  导致所有域名订阅报「无法解析目标主机名」（`[2.6.12-r1]` 修复）。
-  现在把「本机没有解析手段」与「这个域名解析不出来」严格区分：
-  前者放行并标记 `unverified`，后者仍 fail-closed。
+- **解析手段**：busybox `nslookup`（ucode 没有 Lua `nixio` 那层
+  `getaddrinfo` 绑定，2.8.0 迁移后只剩这一条路径）。`[2.6.12-r1]` 起就把
+  「本机没有解析手段」与「这个域名解析不出来」严格区分：前者放行并标记
+  `unverified`（后续由 curl 的 `%{remote_ip}` 复核 / wget 直接拒绝兜底），
+  后者仍 fail-closed。
 - **连接时对端校验**：`fetch_curl` 用 `-w` 取 `%{remote_ip}`，在**连接建立后**
   复核真正连上的 IP；重定向的每一跳（含第一跳）都复核。
   这既兜住上面 `unverified` 的放行路径，也消除了「预检解析」与
@@ -51,7 +50,7 @@
   `admin/services/substore` 上的 ACL 已覆盖其下**全部 18 个** `entry`
   （form / nodes / delete / save / update / probe …）。
   旧版 Lua dispatcher（≤ 22.03）行为不同：menu.d 的 `depends.acl` 只影响菜单渲染，
-  入口级需另补 `entry.acl_depends` —— 但**本项目最低支持 23.05**，不在支持范围内，
+  入口级需另补 `entry.acl_depends` —— 本项目最低支持 24.10，这条路径不在支持范围内，
   故无需处理（见 LEGACY_ISSUES 1.2）。
   **已在设备上实测通过**（2026-10-02，按 TESTING.md 第 9 项）：未授权用户看不到
   入口、加入组后入口出现、**直接访问 URL 返回 403 Forbidden**。
@@ -81,7 +80,7 @@
   请求头拼进去（header injection），日志里也会被换行截断、伪造出额外行。
   与代理同理，非法 UA **明确失败而非静默忽略**（§12）：静默忽略会让用户以为 UA
   已生效，实际拿到的仍是占位节点
-- 探测目标主机名拒绝以 `-` 开头：`probe.lua` 的命令形如 `ping -c 1 -W 2 <host>`，
+- 探测目标主机名拒绝以 `-` 开头：`probe.uc` 的命令形如 `ping -c 1 -W 2 <host>`，
   而 `--help` / `-c` 会被 busybox 的 getopt 当成**选项**。`util.shq` 的单引号由
   shell 剥掉，getopt 看到的仍是 `-x`，引号挡不住这一层，必须在取值时就拒绝
 
@@ -90,35 +89,30 @@
 - 输出/下载接口使用**每订阅随机 16 位十六进制 token** 鉴权（`core.ensure_token`），不可猜测；`/substore/download` 无登录态
 - 日志使用 `logger -t luci-app-substore`，不记录敏感信息
 - 落盘权限：`/etc/substore` 目录 `0700`，`subscriptions.json` 与 `nodes/*.json` `0600`。
-  `io.open` 按 umask 创建（通常 0644），同机任何用户都能读到订阅 URL、下载 token
-  与节点凭据，因此 `util.atomic_write` 在 `os.rename` **之后**显式 chmod ——
+  写文件按 umask 创建（通常 0644），同机任何用户都能读到订阅 URL、下载 token
+  与节点凭据，因此 `util.atomic_write` 在 `rename` **之后**显式 chmod ——
   先 chmod 再 rename 的话，临时文件名可猜，中间窗口里仍能读到。
   目录侧由 `core.ensure_dirs` 建目录时带 `-m 700`，并对旧版本升级上来、
   已存在的目录补一次 `chmod 700`（每进程一次，避免 `load()` 每次都 fork）
-- 注入到页面 `<script>` 的 JSON 转义**全部** `<`（`<`）：只转 `</` 挡得住
+- 注入到页面 `<script>` 的 JSON 转义**全部** `<`（`\u003c`）：只转 `</` 挡得住
   `</script>` 提前闭合，却挡不住 `<!--` —— 后者让 HTML 词法阶段进入
   script data escaped 状态，其后的 `</script>` 不再结束脚本块，整页被吞进脚本
 
 ## 安全测试
 
-均为自包含 Lua 5.1 测试，`lua5.1 tests/<file>.lua` 即可运行（无需设备）：
+2.8.0 起仓库不再发布测试目录（见 [TESTING.md](TESTING.md)），安全相关项按以下
+方式在设备上复核：
 
-- `tests/dns_fallback_test.lua` —— SSRF 私网拒绝、解析手段回退、
-  「有解析手段却解析不出 → 拒绝」、「无解析手段 → 标记 `unverified`」、
-  curl 的 `%{remote_ip}` 连接后复核，以及 **wget 后端在 `unverified` 时拒绝**
-  （用例 H，含对照组 H2：有解析器时 wget 正常下载）
-- `tests/parser_mixed_format_test.lua` —— 混合格式导入的拒绝与单一格式的不误判
-- `tests/acl_menu_test.lua` —— ACL 组定义、菜单 `depends.acl` 引用同一组名、
-  Makefile 确实安装这两个文件（接线上任何一环写错都只会**静默失效**）
-- `tests/controller_robustness_test.lua` —— 表单 token 校验（合法 / 空 / 不匹配 /
-  取不到 authtoken 的回退）与删除部分失败时的 cron 重写
-- `tests/data_integrity_test.lua` —— 注入 `atomic_write` 写失败，断言失败被上报
-  而非静默吞掉
-- Base64/JSON 解析异常处理、超大响应体截断测试见 `tests/` 下同名用例
-
-**仍未在设备上验证的部分**（如实记录）：LuCI 模板渲染、cron 落盘行为均需在目标
-设备上复核 —— 见 [TESTING.md](TESTING.md)。（ACL 的实际拦截效果已于 2026-10-02
-在设备上实测通过，见上文「访问控制」。）
+- SSRF：用 `127.0.0.1`、`192.168.x.x`、`[::1]`、私网域名等 URL 建订阅并更新，
+  必须被拒绝；公网 URL 正常下载
+- 解析手段：`command -v nslookup` 存在时，「域名解析不出 → 拒绝」；
+  删掉 nslookup 的测试镜像上应标记 `unverified` 并由 `%{remote_ip}` 复核 /
+  wget 拒绝兜底
+- 混合格式导入：URI + WireGuard `.conf` 混贴必须明确报错
+- ACL：未授权用户看不到入口、直接访问 URL 返回 403（2026-10-02 已实测）
+- 表单 token：合法 / 缺 token / 不匹配三种情形
+- 写失败上报：手工构造只读数据目录，确认保存报错而非静默成功
+- 大响应截断、恶意 Base64/JSON/YAML 不崩溃
 
 参见 docs/ARCHITECTURE.md 第 5 节安全设计。
 

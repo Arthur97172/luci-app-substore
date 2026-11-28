@@ -69,8 +69,9 @@
 - 定时更新（cron / procd）
 - 规则配置页
 - 完整错误处理、日志
-- 分版本依赖适配（23.05 / 24.10 / 25.12）
-- **模板迁移：`.htm` → `.ut`（ucode）**（调研结论：25.12 优先 `.ut`，但 `.htm` 仍经 `luci-lua-runtime` 兼容层渲染，迁移非必需，见 `docs/UCODE_MIGRATION.md`）
+- 分版本依赖适配（24.10 / 25.12）
+- **后端迁移 Lua → ucode**（原计划只迁模板；2.8.0 起按用户要求整体迁移：
+  核心库 / 控制器 / 模板 / cron 全部换成 ucode，见 `docs/UCODE_MIGRATION.md`）
 - 订阅下载方式定案：curl vs Lua socket（影响 SSRF 防护实现，阶段1评估）
 - docs/SECURITY.md、docs/TESTING.md、CHANGELOG.md
 
@@ -97,5 +98,7 @@
   - [x] 规则配置页（协议过滤/关键词/去重/重命名规则，含精确·正则·模板三形式）
   - [x] 错误处理（core.sync 日志、action_update pcall 兜底、列表状态列展示错误）
   - [x] 安全加固（下载文件名白名单防头注入；SSRF/大小/超时此前已实现）
-  - [x] 多版本兼容（LUCI_DEPENDS luci-lua-runtime + luci-compat）
-  - [x] 模板迁移 `.htm` → `.ut`（ucode）：已评估（docs/UCODE_MIGRATION.md），结论为**当前不做**——上游仍保留 Lua 兼容层；CI 已在 24.10.8 / 25.12.5 SDK 上构建验证
+  - [x] 多版本兼容（2.8.0 起最低 24.10；依赖 luci-base + ucode-mod-fs + ucode-mod-math）
+  - [x] 后端整体迁移到 ucode（2.8.0-r1）：18 个核心模块、控制器、7 个模板、
+    cron 全部为 ucode；Lua 源码与 luci-lua-runtime / luci-compat 依赖移除；
+    CI 在 24.10.8 / 25.12.5 SDK 上构建验证

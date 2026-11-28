@@ -1,0 +1,133 @@
+{#
+	substore/common.ut — 所有页面共用的样式。
+
+	颜色优先取主题的 CSS 自定义属性，并带第二层回退（成功的绿色是例外，见下）：
+	  - luci-theme-bootstrap（24.10 / 25.12 默认）：--error-color-high /
+	    --text-color-medium / --primary-color-high
+	  - luci-theme-argon 3.x：--muted-text / --link-color / --text-color-low /
+	    --primary-color-high，外加 data-argon-mode 标记亮/暗模式
+	  - luci-theme-argon 2.x：--text-color-low（2.4.x）/ --primary；
+	    更早的 2.2/2.3 落到最后的兜底色
+
+	注意主题变量的语义差异：bootstrap 的 --error-color-low、argon 的 --error-bg /
+	--success-bg 是配白字的实心底色（按钮、徽章），不是浅色底纹，不能拿来当
+	提示框背景（否则红底红字）。提示框/闪烁底色统一用半透明色自己叠。
+	argon 没有“文字用”的错误/成功色变量，--danger / --success 是品牌色（亮色
+	下作小字对比度不足），所以只对 bootstrap 使用其变量，argon 用按亮/暗切换
+	的兜底色（prefers-color-scheme 覆盖自动模式，data-argon-mode 覆盖手动模式）。
+
+	最后一行是既没有变量也没有主题时的兜底。
+-#}
+<style>
+	.substore-muted {
+		color: var(--text-color-medium, var(--muted-text, var(--text-color-low, #808080)));
+	}
+
+	.substore-error {
+		color: var(--error-color-high, #c81e3a);
+	}
+
+	/* bootstrap 的 --success-color-high 只用于背景/边框（白字压在它上面），
+	   当小字文字色对比度不足（亮色下约 3:1），所以成功色不用主题变量。 */
+	.substore-ok {
+		color: #0a7f4f;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.substore-error {
+			color: var(--error-color-high, #ffa9ae);
+		}
+
+		.substore-ok {
+			color: #4ade80;
+		}
+	}
+
+	:root[data-argon-mode="dark"] .substore-error {
+		color: var(--error-color-high, #ffa9ae);
+	}
+
+	:root[data-argon-mode="dark"] .substore-ok {
+		color: #4ade80;
+	}
+
+	:root[data-argon-mode="light"] .substore-error {
+		color: var(--error-color-high, #c81e3a);
+	}
+
+	:root[data-argon-mode="light"] .substore-ok {
+		color: #0a7f4f;
+	}
+
+	.substore-accent {
+		color: var(--primary-color-high, var(--link-color, var(--primary, #0066aa)));
+	}
+
+	.substore-errbox {
+		border-left: 4px solid currentColor;
+		padding: .5em .75em;
+		background: rgba(204, 0, 0, .08);
+		color: var(--error-color-high, #c81e3a);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.substore-errbox {
+			color: var(--error-color-high, #ffa9ae);
+		}
+	}
+
+	:root[data-argon-mode="dark"] .substore-errbox {
+		color: var(--error-color-high, #ffa9ae);
+	}
+
+	:root[data-argon-mode="light"] .substore-errbox {
+		color: var(--error-color-high, #c81e3a);
+	}
+
+	.substore-flash-ok {
+		background: rgba(0, 128, 0, .16) !important;
+	}
+
+	.substore-flash-bad {
+		background: rgba(204, 0, 0, .16) !important;
+	}
+
+	.substore-nowrap {
+		white-space: nowrap;
+	}
+
+	/* 列多时浏览器会把窄列压到「一个汉字宽」，表头竖排；表头保持单行。
+	   bootstrap 的 cbi-section-table 默认按内容宽度，节点页列会挤在一起。
+	   选择器只作用于本应用的页面（common 只被 substore 模板 include）。 */
+	.cbi-section-table {
+		width: 100%;
+	}
+
+	.cbi-section-table th {
+		white-space: nowrap;
+	}
+
+	/* 操作列按钮多，窄屏下逐个换行；用 flex 让按钮按需折行并保持间距 */
+	.substore-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .25em;
+		align-items: flex-start;
+		min-width: 10rem;
+	}
+
+	.substore-actions form {
+		margin: 0;
+	}
+
+	.substore-page-actions {
+		display: flex;
+		gap: .5em;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.substore-inline-form {
+		display: inline;
+	}
+</style>

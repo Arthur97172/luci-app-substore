@@ -18,8 +18,8 @@ OpenWrt / ImmortalWrt 原生 LuCI 机场订阅管理工具。参考 Sub-Store �
 
 | 层 | 选型 | 理由 |
 |----|------|------|
-| 后端核心 | **Lua 5.1 纯脚本库** | 用户选定；不依赖 luci.*，可独立测试；跨 LuCI 版本稳定 |
-| LuCI 前端 | **Lua 兼容模式 (luci-lua-runtime)** | 用户选定；在 23.05+/24.10+/25.12 以 Lua 兼容层运行 |
+| 后端核心 | **ucode 模块** | 2.8.0 起整体迁移；与上游 LuCI 同一运行时，不依赖 luci.*，可独立测试 |
+| LuCI 前端 | **ucode 控制器 + `.ut` 模板** | 原生 LuCI（24.10+），不再需要 luci-lua-runtime / luci-compat |
 | 数据存储 | 独立数据文件 `/etc/substore/*.json` | CLAUDE.md 要求订阅/状态用独立文件，不用 UCI 存节点数据 |
 | 配置 | UCI `/etc/config/substore` | 仅存订阅源元数据、处理规则、输出设置 |
 | 后台服务 | procd（仅当需要常驻/定时时） | 定时更新可走 LuCI 页面触发 + cron，避免常驻 |
@@ -32,33 +32,33 @@ luci-app-substore/
 ├── Makefile                 # 软件包构建
 ├── root/
 │   ├── etc/config/substore  # UCI 配置
-│   ├── usr/lib/lua/luci/    # LuCI 前端（controller / model / view）
-│   └── usr/share/substore/  # 纯 Lua 核心库 + 数据目录
-├── src/                     # 可选：需编译的辅助（暂无）
-└── docs/                    # 文档
+│   ├── usr/share/ucode/luci/ # LuCI 前端（controller / template）
+│   └── usr/share/ucode/substore/  # 核心模块
+├── docs/                    # 文档
 ```
 
-核心库（`/usr/share/substore/`，纯 Lua，不依赖 luci.*）：
-- `core.lua` — 订阅源元数据读写、状态管理、订阅链接生成（token + generate_link）
-- `parser.lua` — 订阅格式解析（Base64/URI/Clash YAML/JSON）
-- `node.lua` — 节点模型、筛选、去重、重命名、排序
-- `output.lua` — 统一格式分发（FORMAT_ALIASES 别名映射、content-type/扩展名）
-- `output_clash_meta.lua` — Clash.Meta / Mihomo / Stash YAML
-- `output_uri.lua` — 分享链接 URI / Shadowrocket / V2Ray URI
-- `output_singbox.lua` — sing-box JSON
-- `output_v2ray.lua` — V2Ray/Xray JSON
-- `output_formats.lua` — Surge 系 / Loon / QX / Egern / Plain JSON
-- `http.lua` — 订阅下载（SSRF 防护、超时、大小限制）
-- `util.lua` — 通用工具（原子写、时间、日志、Base64、JSON）
+核心库（`/usr/share/ucode/substore/`，纯 ucode，不依赖 luci.*）：
+- `core.uc` — 订阅源元数据读写、状态管理、订阅链接生成（token + generate_link）
+- `parser.uc` — 订阅格式解析（Base64/URI/Clash YAML/JSON）
+- `node.uc` — 节点模型、筛选、去重、重命名、排序
+- `output.uc` — 统一格式分发（FORMAT_ALIASES 别名映射、content-type/扩展名）
+- `output_clash_meta.uc` — Clash.Meta / Mihomo / Stash YAML
+- `output_uri.uc` — 分享链接 URI / Shadowrocket / V2Ray URI
+- `output_singbox.uc` — sing-box JSON
+- `output_v2ray.uc` — V2Ray/Xray JSON
+- `output_formats.uc` — Surge 系 / Loon / QX / Egern / Plain JSON
+- `http.uc` — 订阅下载（SSRF 防护、超时、大小限制）
+- `util.uc` — 通用工具（原子写、时间、日志、Base64、JSON）
+- `view.uc` — 模板共用的显示层辅助（不进入后端；只被 `.ut` 引用）
 
-LuCI 前端（`/usr/lib/lua/luci/`）：
-- `controller/admin/substore.lua` — 路由注册
-- `model/cbi/substore/*.lua` — 配置界面
-- `view/substore/*.htm` — 页面模板
+LuCI 前端（`/usr/share/ucode/luci/`）：
+- `controller/admin/substore.uc` — 路由动作（菜单注册在 menu.d）
+- `template/substore/*.ut` — 页面模板（7 个）+ `common.ut` 共用样式
+- 前端脚本 `www/luci-static/resources/substore/nodeform.js`
 
 ## 4. 数据流
 
-订阅 URL / 本地文本 → `http.lua` 下载（SSRF 防护）→ `parser.lua` 解析 → `node.lua` 统一节点模型 → 去重/筛选/重命名/排序 → `output.lua` 按目标格式生成 → LuCI 界面 / 订阅下载端点
+订阅 URL / 本地文本 → `http.uc` 下载（SSRF 防护）→ `parser.uc` 解析 → `node.uc` 统一节点模型 → 去重/筛选/重命名/排序 → `output.uc` 按目标格式生成 → LuCI 界面 / 订阅下载端点
 
 **订阅链接下发流程**：每个订阅在创建时生成随机 16 位十六进制 `token`，存入元数据。客户端请求公开端点
 `GET /substore/download?token=<token>&target=<format>`（如 `target=ClashMeta`），无需登录态、靠不可猜测的 token 鉴权，
@@ -66,10 +66,11 @@ LuCI 前端（`/usr/lib/lua/luci/`）：
 
 > **历史说明**：早期设计里 `node_converter.lua` / `converter.lua` 负责「任意协议 →
 > 任意协议」的转换。实际实现中该转换入口从未接入（`output.*` 各模块直接消费统一
-> 节点模型），两个模块只被彼此与单元测试引用，已于 `[2.6.11-r1]` 作为死代码删除。
+> 节点模型），两个模块只被彼此与单元测试引用，已于 `[2.6.11-r1]` 作为死代码删除；
+> Lua 实现本身在 `[2.8.0-r1]` 随后端整体迁移到 ucode 一并移除。
 
 节点统一内部模型（协议无关）：
-```lua
+```ucode
 {
   proto = "vmess"|"vless"|"trojan"|"shadowsocks"|"hysteria2"|"tuic"|"ss"|...,
   name = "节点名",
@@ -82,7 +83,7 @@ LuCI 前端（`/usr/lib/lua/luci/`）：
 
 ## 5. 安全设计（CLAUDE.md 第 6 节）
 
-- **SSRF 防护**：`http.lua` 下载前解析主机名，拒绝 localhost/内网/链路本地/保留地址；DNS 解析后二次校验；处理重定向
+- **SSRF 防护**：`http.uc` 下载前解析主机名，拒绝 localhost/内网/链路本地/保留地址；DNS 解析后二次校验；处理重定向
 - **资源限制**：订阅响应体最大大小（默认 10MB 可配）、连接/总超时、并发限制
 - **路径穿越**：订阅名/文件名做白名单校验，禁止 `..`、`/`
 - **命令注入**：不将用户输入拼入 shell；需要时用参数化执行
@@ -92,12 +93,16 @@ LuCI 前端（`/usr/lib/lua/luci/`）：
 
 ## 6. 兼容性约束
 
-- 目标 LuCI 使用 Lua 兼容模式，需依赖 `luci-lua-runtime` + `luci-compat`（23.05+）
-- Lua 控制器沿用 `module()` + `entry()` 风格（24.10 有效，活跃插件仍在使用）
-- **25.12 风险**：LuCI 模板优先级已转向 `.ut`（ucode），`.htm` 为 Legacy，但 23.05 / 25.12 / master 均仍提供 `luci-lua-runtime` 兼容层，`.htm` 经兼容层可正常渲染。阶段4 已评估迁移方案，详见 `docs/UCODE_MIGRATION.md`（结论：ucode 无法加载 Lua，迁移等于 2.3 万行重写，当前无必要）
-- 不假设所有 OpenWrt 版本依赖一致，分版本适配
-- 纯 Lua 核心库优先用 Lua 5.1 标准库（luci 自带 lua5.1），避免 luarocks 依赖
-- 如需要 YAML 解析：优先评估纯 Lua 实现或 luci 内置，避免重运行时
+- **最低支持 24.10**：控制器与模板均为原生 ucode（`.uc` / `.ut`），不再依赖
+  `luci-lua-runtime` / `luci-compat`；23.05 不在支持范围内
+- 依赖 `luci-base` + `ucode-mod-fs` + `ucode-mod-math`（解释器由 luci-base 带入）
+- 主题适配：颜色优先取主题的 CSS 变量（bootstrap、argon 2.x / 3.x），并带
+  回退链；亮/暗由 `prefers-color-scheme` 自动跟随，argon 的手动模式由
+  `data-argon-mode` 覆盖。主题变量语义不一（例如 `--error-color-low` /
+  `--error-bg` 是配白字的实心底色，不能当浅色底纹），因此提示框底色用半透明
+  色叠加，成功色用按模式切换的兜底色。详见 `common.ut` 顶部注释
+- 核心库只用 ucode 内建函数与 fs/math 核心模块；YAML 由自带的迷你解析器处理，
+  不引入额外运行时
 - `/lib/functions/luci.sh` 已移除，postinst 用 `rm -f /tmp/luci-indexcache` + `/etc/init.d/luci reload` 刷新缓存
 
 ## 7. 文档清单

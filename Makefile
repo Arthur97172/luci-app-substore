@@ -9,10 +9,13 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=luci-app-substore
 # 版本约定：每次提交 PKG_RELEASE +1（2.1.2-r1 ~ r9）；
 # 达到 r10 时 PKG_VERSION 末位 +1（2.1.2 -> 2.1.3），PKG_RELEASE 重置为 1。
-PKG_VERSION:=2.7.4
+PKG_VERSION:=2.8.0
 PKG_RELEASE:=1
 
-LUCI_DEPENDS:=+luci-lua-runtime +luci-compat
+# 2.8.0 起后端整体为 ucode：控制器、模板与 substore 模块都是 .uc/.ut，
+# 不再依赖 Lua 运行时与 luci-compat。ucode 解释器本身由 luci-base 带入，
+# 这里显式声明模块依赖（核心模块用 fs 的 popen/unlink、math 的 isnan 等）。
+LUCI_DEPENDS:=+luci-base +ucode-mod-fs +ucode-mod-math
 
 include $(INCLUDE_DIR)/package.mk
 include $(TOPDIR)/feeds/luci/luci.mk
@@ -53,20 +56,14 @@ define Package/luci-app-substore/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) ./root/usr/bin/substore-cron.sh $(1)/usr/bin/substore-cron.sh
 
-	$(INSTALL_DIR) $(1)/usr/lib/lua/substore
-	$(INSTALL_DATA) ./root/usr/share/substore/*.lua $(1)/usr/lib/lua/substore/
+	$(INSTALL_DIR) $(1)/usr/share/ucode/substore
+	$(INSTALL_DATA) ./root/usr/share/ucode/substore/*.uc $(1)/usr/share/ucode/substore/
 
-	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/controller/admin
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/controller/admin/substore.lua $(1)/usr/lib/lua/luci/controller/admin/substore.lua
+	$(INSTALL_DIR) $(1)/usr/share/ucode/luci/controller/admin
+	$(INSTALL_DATA) ./root/usr/share/ucode/luci/controller/admin/substore.uc $(1)/usr/share/ucode/luci/controller/admin/substore.uc
 
-	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/view/substore
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/view/substore/subscriptions.htm $(1)/usr/lib/lua/luci/view/substore/subscriptions.htm
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/view/substore/form.htm $(1)/usr/lib/lua/luci/view/substore/form.htm
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/view/substore/local_form.htm $(1)/usr/lib/lua/luci/view/substore/local_form.htm
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/view/substore/nodes.htm $(1)/usr/lib/lua/luci/view/substore/nodes.htm
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/view/substore/node_edit.htm $(1)/usr/lib/lua/luci/view/substore/node_edit.htm
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/view/substore/output.htm $(1)/usr/lib/lua/luci/view/substore/output.htm
-	$(INSTALL_DATA) ./root/usr/lib/lua/luci/view/substore/combo.htm $(1)/usr/lib/lua/luci/view/substore/combo.htm
+	$(INSTALL_DIR) $(1)/usr/share/ucode/luci/template/substore
+	$(INSTALL_DATA) ./root/usr/share/ucode/luci/template/substore/*.ut $(1)/usr/share/ucode/luci/template/substore/
 
 	$(INSTALL_DIR) $(1)/www/luci-static/resources/substore
 	$(INSTALL_DATA) ./root/www/luci-static/resources/substore/nodeform.js $(1)/www/luci-static/resources/substore/nodeform.js
