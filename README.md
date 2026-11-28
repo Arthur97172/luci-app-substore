@@ -38,7 +38,7 @@ apk add --allow-untrusted luci-i18n-substore-zh-cn-*.apk
 > （LuCI 的 `PKG_PO_VERSION`），与主包不同名，按文件名通配安装即可。装好后 LuCI
 > 语言设为「简体中文」即生效（该包的 uci-defaults 会自动把它加进 `luci.languages`）。
 
-然后在 LuCI 菜单打开：**服务 → 订阅**。
+然后在 LuCI 菜单打开：**服务 → 订阅管理**。
 
 ### 从源码编译
 
