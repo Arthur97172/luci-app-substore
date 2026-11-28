@@ -67,7 +67,7 @@
 	var SUBSTORE_PROTO_FIELDS = {{ js_proto_fields }};
 	var NODE_EDIT_DATA = {{ js_node }};
 </script>
-<script src="{{ resource }}/substore/nodeform.js?v=2.8.12"></script>
+<script src="{{ resource }}/substore/nodeform.js?v=2.8.13"></script>
 <script>
 	function node_edit_prepare() {
 		var arr = collectNodes();

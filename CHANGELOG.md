@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.13-r1] - 卸载时清理 UCI 配置文件并注销 LuCI 登录
+
+- **卸载自动删除 `/etc/config/substore`**：包新增卸载钩子（apk 的
+  post-deinstall / opkg 的 postrm），在真正卸载时删除本包安装的 UCI 配置
+  文件。订阅与节点数据在 `/etc/substore`，属于用户数据，卸载时保留，重装后
+  继续可用；其余文件一律不动
+- **卸载自动注销 OpenWrt 登录**：登录会话保存在 rpcd 内存里，卸载本包不会
+  动它们，旧登录态会一直留到会话超时。钩子延迟两秒后销毁全部 LuCI 会话
+  （全零的未认证会话除外），浏览器里的旧 cookie 随之失效，下次访问回到
+  登录页；延迟是为了让「卸载成功」的响应先发回浏览器
+- 升级不会触发这两个动作（apk 的 post-deinstall 与 opkg 的 postrm 都只在
+  卸载时执行）
+
 ## [2.8.12-r1] - 复选框与文字对齐；选定格式后列表布局不再跳变
 
 - **节点页「降序」与复选框垂直对齐**：过滤栏里的复选框标签改为 inline-flex
