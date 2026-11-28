@@ -99,7 +99,7 @@
 				{% endfor %}
 				<option value="custom"{% if (ua_preset == 'custom'): %} selected="selected"{% endif %}>{{ _('Custom') }}</option>
 			</select>
-			<div class="substore-muted" style="margin-top:0.25em">
+			<div class="substore-muted" style="margin-top:0.6em">
 				{{ _('Some airports hand out nodes based on the client type: on the same link, only the right type parses into real nodes — the wrong one yields a placeholder node saying your client is incompatible. Keep “Default” if unsure.') }}<br/>
 				{{ _('“Custom” is for clients the presets do not cover: enter the User-Agent header to send verbatim, in the same shape as the preset values, i.e. client-name/version — for example clash-verge/v2.5.0, v2rayN/7.22.0, mihomo.party/v2.0.0 (clash.meta).') }}<br/>
 				{{ _('Visible characters such as spaces, parentheses, semicolons and underscores are allowed (the whole string is sent verbatim — not parsed or rewritten); control characters such as newlines are not. Maximum length is 256 characters. Set the version to the minimum version the airport accepts; check the airport or client documentation for the exact value.') }}
