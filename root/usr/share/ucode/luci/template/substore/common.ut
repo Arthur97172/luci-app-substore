@@ -145,22 +145,27 @@
 		white-space: nowrap;
 	}
 
-	/* 各列内容按行居中：长 URL 换行后仍与短列的文字对齐 */
-	.cbi-section-table td,
-	.cbi-section-table th {
+	/* 各列内容按行居中：长 URL 换行后仍与短列的文字对齐。
+	   argon 的单元格左右内边距各 20px，列一多（列表 9 列、节点页更多）
+	   光内边距就吃掉三分之一宽度，链接输入框被挤到只剩几十像素；
+	   收紧到 .6em，多出的宽度留给内容。 */
+	table.cbi-section-table tbody tr > td,
+	table.cbi-section-table tbody tr > th {
+		padding-inline: .6em;
 		vertical-align: middle;
 	}
 
-	/* 操作列按钮多，窄屏下逐个换行；用 flex 让按钮按需折行并保持间距。
-	   靠右排列，并显式留出右内边距 —— 各主题单元格自身的 padding 不一致，
+	/* 操作列固定四个按钮：flex 自动换行按可用宽度会排成 3+1，最后
+	   一个按钮单独占一行很难看；改用两列网格，始终 2×2 且靠右。
+	   操作列的最小宽度也因此降到两个按钮，把宽度让给链接列。
+	   显式留出右内边距 —— 各主题单元格自身的 padding 不一致，
 	   不写死这一点时按钮在 padding 较小的主题里会贴住卡片右缘。 */
 	.substore-actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: .25em;
-		align-items: flex-start;
-		min-width: 10rem;
+		display: grid;
+		grid-template-columns: repeat(2, auto);
+		justify-content: end;
+		gap: .25em .35em;
+		align-items: start;
 		padding-inline-end: .5em;
 	}
 

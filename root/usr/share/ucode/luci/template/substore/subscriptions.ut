@@ -84,6 +84,7 @@
 		<th>{{ _('Nodes') }}</th>
 		<th>{{ _('Updated') }}</th>
 		<th>{{ _('Status') }}</th>
+		<th>{{ _('Select format') }}</th>
 		<th>{{ _('Subscription link') }}</th>
 		<th>{{ _('Actions') }}</th>
 	</tr>
@@ -148,9 +149,9 @@
 			<div style="display:flex;gap:0.25em;align-items:center">
 				<select id="fmt_{{ entityencode(it.id, true) }}" data-base="{{ entityencode(sub_link_base, true) }}"
 					onchange="substore_setlink(this, '{{ entityencode(it.id, true) }}')"
+					style="max-width:12em{% if (fmt_disabled): %};opacity:0.5;cursor:not-allowed{% endif %}"
 					{% if (fmt_disabled): %}
 					disabled="disabled" title="{{ entityencode(_('Update and parse nodes before choosing a format'), true) }}"
-					style="opacity:0.5;cursor:not-allowed"
 					{% endif %}>
 					<option value="">{{ _('Select format') }}</option>
 					{% for (let fo in output.FORMAT_OPTIONS): %}
@@ -158,10 +159,18 @@
 					{% endfor %}
 				</select>
 			</div>
-			<div id="linkwrap_{{ entityencode(it.id, true) }}" style="display:none;margin-top:0.25em">
+		</td>
+		<td>
+			<div id="linkwrap_{{ entityencode(it.id, true) }}" style="display:none">
 				<div style="display:flex;gap:0.25em;align-items:center">
-					<input id="link_{{ entityencode(it.id, true) }}" type="text" readonly style="width:280px" value=""/>
-					<button type="button" class="cbi-button cbi-button-apply"
+					{#
+						输入框默认的固有宽度（约 size=20）会成为本列的最小内容宽度，
+						展开链接后整表被撑出卡片右缘；size="1" 加上 width:0 让输入框
+						可以收缩，再由 flex-grow 吃掉列内剩余空间（最宽 280px）。
+					-#}
+					<input id="link_{{ entityencode(it.id, true) }}" type="text" readonly size="1"
+						style="width:0;flex:1 1 0;min-width:0;max-width:280px" value=""/>
+					<button type="button" class="cbi-button cbi-button-apply" style="flex:none"
 						onclick="substore_copy_link('{{ entityencode(it.id, true) }}')">{{ _('Copy') }}</button>
 				</div>
 			</div>
@@ -200,7 +209,7 @@
 
 	{% if (length(items) == 0): %}
 	<tr class="cbi-section-table-row">
-		<td colspan="8" style="text-align:center" class="substore-muted">{{ _('No subscriptions yet.') }}</td>
+		<td colspan="9" style="text-align:center" class="substore-muted">{{ _('No subscriptions yet.') }}</td>
 	</tr>
 	{% endif %}
 </table>
