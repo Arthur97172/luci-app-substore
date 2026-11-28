@@ -80,7 +80,7 @@
 	<tr class="cbi-section-table-titles">
 		<th style="width:1em"><input type="checkbox" onclick="substore_toggle_all(this)"/></th>
 		<th>{{ _('Name') }}</th>
-		<th>{{ _('URL') }}</th>
+		<th>{{ _('Subscription type') }}</th>
 		<th>{{ _('Nodes') }}</th>
 		<th>{{ _('Updated') }}</th>
 		<th>{{ _('Status') }}</th>
@@ -134,7 +134,11 @@
 			{% elif (it['local']): %}
 				<span class="substore-accent">[{{ _('Local') }}]</span>
 			{% else %}
-				{{ entityencode(it.url ?? '', true) }}
+				{#
+					远程订阅只显示类型标签，完整订阅地址放在 title 里悬停查看：
+					地址中通常带订阅 token，不再平铺在列表上。
+				-#}
+				<span class="substore-accent" title="{{ entityencode(it.url ?? '', true) }}">[{{ _('Remote subscription') }}]</span>
 			{% endif %}
 		</td>
 		<td>{{ node_count }}</td>

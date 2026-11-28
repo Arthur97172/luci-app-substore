@@ -37,8 +37,11 @@ msgstr "返回"
 msgid "Name"
 msgstr "名称"
 
-msgid "URL"
-msgstr "订阅地址"
+msgid "Subscription type"
+msgstr "订阅类型"
+
+msgid "Remote subscription"
+msgstr "远程订阅"
 
 msgid "Updated"
 msgstr "更新时间"
