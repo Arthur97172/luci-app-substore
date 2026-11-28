@@ -243,15 +243,17 @@
 		if (!wrap) return;
 		if (!sel.value) {
 			wrap.style.display = 'none';
-			if (hint) hint.style.display = '';
+			if (hint) hint.classList.remove('substore-hint-hidden');
 			return;
 		}
 		var inp = document.getElementById('link_' + id);
 		var base = sel.getAttribute('data-base') || '';
 		inp.value = base + encodeURIComponent(sel.value);
 		wrap.style.display = 'block';
-		// 链接和「复制」出现后，下方的「选择格式后生成订阅链接…」提示就多余了
-		if (hint) hint.style.display = 'none';
+		// 链接和「复制」出现后，下方的「选择格式后生成订阅链接…」提示就多余了。
+		// 收起时不能用 display:none —— 提示撑着本列的最小宽度，整列都收起后
+		// 列宽会塌缩、表格跳变；类名让提示留在布局里但不可见（见 common.ut）。
+		if (hint) hint.classList.add('substore-hint-hidden');
 	}
 
 	function substore_copy_link(id) {

@@ -115,7 +115,7 @@
 				<option value="group"{% if (sort_by == 'group'): %} selected="selected"{% endif %}>group</option>
 			</select>
 		</label>
-		<label style="margin-left:0.5em"><input type="checkbox" name="desc" value="1"{% if (sort_desc): %} checked="checked"{% endif %}/> {{ _('Desc') }}</label>
+		<label class="substore-check-inline" style="margin-left:0.5em"><input type="checkbox" name="desc" value="1"{% if (sort_desc): %} checked="checked"{% endif %}/> {{ _('Desc') }}</label>
 		<input type="submit" class="cbi-button cbi-button-apply" value="{{ _('Filter') }}"/>
 		<button type="button" class="cbi-button cbi-button-reset" onclick="substore_delete_selected()">{{ _('Delete') }}</button>
 		<button type="button" class="cbi-button" onclick="location.reload()">{{ _('Refresh') }}</button>

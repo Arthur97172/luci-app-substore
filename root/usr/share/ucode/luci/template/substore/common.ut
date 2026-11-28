@@ -196,6 +196,41 @@
 		white-space: nowrap;
 	}
 
+	/* 选定格式后收起提示，但不能用 display:none：上面那条整行提示正是
+	   「订阅链接」列的最小内容宽度。从布局里整个移除后，只有个别行选格式
+	   时列宽还被其他行的提示撑着，看不出变化；等到所有可选项都选过格式，
+	   这一列塌缩、表格把宽度重新分给其他列，整个列表会跳变。
+	   改成留在布局里但不可见、高度归零：提示仍按原样参与列宽计算，
+	   视觉上不占行高，列宽在任何勾选组合下都恒定。 */
+	.substore-linkhint.substore-hint-hidden {
+		visibility: hidden;
+		max-height: 0;
+		overflow: hidden;
+		padding-block: 0;
+		margin-block: 0;
+	}
+
+	/* 过滤栏里的「复选框 + 文字」标签：默认按基线排版，方框比同一行的
+	   文字高出一截（节点页「降序」）。inline-flex 让方框和文字垂直居中，
+	   间距统一由 gap 提供（flex 会丢掉源码里的空白字符，方框自带的内联
+	   外边距也一并去掉）。 */
+	.substore-check-inline {
+		display: inline-flex;
+		align-items: center;
+		gap: .35em;
+	}
+
+	/* argon 为了让普通流里的复选框落在文字基线上，给
+	   label > input[type="checkbox"] 加了 position:relative 加 top/right 偏移。
+	   放进 flex 后这个偏移照样生效，方框反而被往下、往左推出行外，与文字错开；
+	   这里抵消它（选择器权重高于主题的那条规则）。 */
+	.substore-check-inline > input[type="checkbox"] {
+		position: relative;
+		top: 0;
+		right: 0;
+		margin: 0;
+	}
+
 	/* 列表页按钮行本身带 .cbi-section（argon 给 section 上背景色但 padding 为 0），
 	   按钮会紧贴卡片上下沿、第一个按钮顶格；补出四周留白。 */
 	.substore-page-actions {
