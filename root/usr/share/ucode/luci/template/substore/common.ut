@@ -118,15 +118,20 @@
 		flex: 0 0 10em;
 	}
 
+	/* flex 布局会丢弃复选框与后续文字之间的空白字符，方框和说明/订阅名
+	   会贴在一起；margin-inline-end 补出固定间距（只加在方框右侧，
+	   不移动方框本身，仍与上方输入框左对齐）。 */
 	.substore-check-row > input[type="checkbox"] {
 		flex: none;
-		margin: 0;
+		margin: 0 .5em 0 0;
 	}
 
-	/* 协议筛选：每个 span 内是复选框 + 协议名，同样居中 */
+	/* 协议筛选：每个 span 内是复选框 + 协议名，同样居中并留出间距
+	   （方框带内联 margin:0，所以间距只能由容器的 gap 提供） */
 	.substore-check-row > span.substore-nowrap {
 		display: inline-flex;
 		align-items: center;
+		gap: .35em;
 	}
 
 	/* 列多时浏览器会把窄列压到「一个汉字宽」，表头竖排；表头保持单行。
@@ -160,13 +165,13 @@
 	}
 
 	/* 列表页按钮行本身带 .cbi-section（argon 给 section 上背景色但 padding 为 0），
-	   按钮会紧贴卡片上下沿；补出上下留白。 */
+	   按钮会紧贴卡片上下沿、第一个按钮顶格；补出四周留白。 */
 	.substore-page-actions {
 		display: flex;
 		gap: .5em;
 		flex-wrap: wrap;
 		align-items: center;
-		padding-block: .75em;
+		padding: .75em;
 	}
 
 	.substore-inline-form {
