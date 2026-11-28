@@ -159,7 +159,7 @@
 	var SUBSTORE_PROTOS = {{ js_protos }};
 	var SUBSTORE_PROTO_FIELDS = {{ js_proto_fields }};
 </script>
-<script src="{{ resource }}/substore/nodeform.js?v=2.8.10"></script>
+<script src="{{ resource }}/substore/nodeform.js?v=2.8.11"></script>
 <script>
 	// 切换导入模式：仅切换显示/禁用，不提交表单
 	function substore_local_switch(mode) {

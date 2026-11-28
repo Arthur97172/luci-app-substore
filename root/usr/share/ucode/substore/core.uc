@@ -17,7 +17,7 @@ const node = require('substore.node');
 
 const M = {};
 
-M.version = '2.8.10';
+M.version = '2.8.11';
 M.DATA_DIR = '/etc/substore';
 M.LIST_FILE = M.DATA_DIR + '/subscriptions.json';
 M.NODES_DIR = M.DATA_DIR + '/nodes';

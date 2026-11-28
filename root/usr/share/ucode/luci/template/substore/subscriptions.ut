@@ -84,7 +84,7 @@
 		<th>{{ _('Nodes') }}</th>
 		<th>{{ _('Updated') }}</th>
 		<th>{{ _('Status') }}</th>
-		<th>{{ _('Select format') }}</th>
+		<th class="substore-col-format">{{ _('Select format') }}</th>
 		<th>{{ _('Subscription link') }}</th>
 		<th class="substore-col-actions">{{ _('Actions') }}</th>
 	</tr>
@@ -114,10 +114,10 @@
 		const fmt_disabled = node_count <= 0;
 		const cron_on = (it.cron_enable == true || it.cron_enable == '1');
 
-		// 名称过长会把「名称」列撑宽；只显示前 30 个字符（含省略号），
-		// 完整名称放进 title，悬停查看。没超过 30 个字符时不加 title。
+		// 名称过长会把「名称」列撑宽；只显示前 15 个字符（含省略号），
+		// 完整名称放进 title，悬停查看。没超过 15 个字符时不加 title。
 		const name_full = `${it.name ?? ''}`;
-		const name_show = view.truncate_chars(name_full, 30);
+		const name_show = view.truncate_chars(name_full, 15);
 		const name_long = (name_show != name_full);
 	-%}
 	<tr class="cbi-section-table-row">
@@ -140,10 +140,10 @@
 						for (let sid in it.sources)
 							push(combo_names, name_by_id[sid] ?? sid);
 
-					// 来源名称串超过 40 个字符时只显示前 40 个（含省略号），
+					// 来源名称串超过 30 个字符时只显示前 30 个（含省略号），
 					// 完整内容放进 title；与「远程订阅」的悬停方式一致。
 					const combo_full = join(' + ', combo_names);
-					const combo_show = view.truncate_chars(combo_full, 40);
+					const combo_show = view.truncate_chars(combo_full, 30);
 					const combo_long = (combo_show != combo_full);
 				-%}
 				<span class="substore-accent">[{{ _('Combination') }}]</span>
@@ -161,7 +161,7 @@
 		<td>{{ node_count }}</td>
 		<td>{{ view.fmt_time(it.last_update) }}</td>
 		<td class="{{ status_cls }}">{{ entityencode(status_text, true) }}</td>
-		<td>
+		<td class="substore-col-format">
 			<div style="display:flex;gap:0.25em;align-items:center">
 				<select id="fmt_{{ entityencode(it.id, true) }}" data-base="{{ entityencode(sub_link_base, true) }}"
 					onchange="substore_setlink(this, '{{ entityencode(it.id, true) }}')"
@@ -194,7 +194,7 @@
 						onclick="substore_copy_link('{{ entityencode(it.id, true) }}')">{{ _('Copy') }}</button>
 				</div>
 			</div>
-			<div id="linkhint_{{ entityencode(it.id, true) }}" class="cbi-value-description">
+			<div id="linkhint_{{ entityencode(it.id, true) }}" class="cbi-value-description substore-linkhint">
 				{% if (fmt_disabled): %}
 					{{ _('Update and parse nodes before choosing a format') }}
 				{% else %}

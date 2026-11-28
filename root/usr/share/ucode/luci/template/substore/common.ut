@@ -181,6 +181,21 @@
 		width: 1%;
 	}
 
+	/* 「选择格式」列同理只占下拉框宽度：否则宽屏下这一列会比下拉框宽出
+	   五六十到一百多像素，下拉框停在左边，与右侧「订阅链接转换」之间留出
+	   一大段空白。收缩后多出的宽度回到链接列，链接与提示都有更多空间。 */
+	table.cbi-section-table th.substore-col-format,
+	table.cbi-section-table td.substore-col-format {
+		width: 1%;
+	}
+
+	/* 未选格式时的提示必须整行显示：列宽不够时换行会把「选择格式后生成
+	   订阅链接，格式可随时切换」挤成两行。nowrap 让这一列至少占提示的
+	   整行宽度，表格布局会从其他列把宽度让过来。 */
+	.substore-linkhint {
+		white-space: nowrap;
+	}
+
 	/* 列表页按钮行本身带 .cbi-section（argon 给 section 上背景色但 padding 为 0），
 	   按钮会紧贴卡片上下沿、第一个按钮顶格；补出四周留白。 */
 	.substore-page-actions {
