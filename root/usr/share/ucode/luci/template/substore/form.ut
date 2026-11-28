@@ -80,7 +80,7 @@
 			<label for="url" style="display:inline-block;min-width:10em">{{ _('Subscription URL') }}</label>
 			<input type="text" id="url" name="url" value="{{ entityencode(it?.url ?? '', true) }}" style="width:60%"/>
 		</div>
-		<div class="cbi-section-descr" style="margin:0.5em 0">
+		<div class="cbi-section-descr substore-check-row" style="margin:0.5em 0">
 			<label style="display:inline-block;min-width:10em">{{ _('Subscription proxy') }}</label>
 			<input type="checkbox" name="proxy_enable" value="1"{% if (proxy_enabled): %} checked="checked"{% endif %}
 				onchange="var r=document.getElementById('proxy_row');if(r)r.style.display=this.checked?'block':'none';"/>
@@ -110,7 +110,7 @@
 			<label for="ua_custom" style="display:inline-block;min-width:10em">{{ _('Custom User-Agent') }}</label>
 			<input type="text" id="ua_custom" name="ua_custom" value="{{ entityencode(ua_custom, true) }}" style="width:60%"/>
 		</div>
-		<div class="cbi-section-descr" style="margin:0.5em 0">
+		<div class="cbi-section-descr substore-check-row" style="margin:0.5em 0">
 			<label style="display:inline-block;min-width:10em">{{ _('Enable scheduled update') }}</label>
 			<input type="checkbox" name="cron_enable" value="1"{% if (cron_enabled): %} checked="checked"{% endif %}
 				onchange="var r=document.getElementById('cron_time_row');if(r)r.style.display=this.checked?'block':'none';"/>
@@ -125,7 +125,7 @@
 				<select name="cron_dow">{% for (let v in ['*','0','1','2','3','4','5','6']): %}<option value="{{ v }}"{% if (cdow == v): %} selected="selected"{% endif %}>{{ v }}</option>{% endfor %}</select> {{ _('Week') }}
 			</span>
 		</div>
-		<div class="cbi-section-descr" style="margin:0.5em 0">
+		<div class="cbi-section-descr substore-check-row" style="margin:0.5em 0">
 			<label style="display:inline-block;min-width:10em">{{ _('Enable rules') }}</label>
 			<input type="checkbox" name="rules_enable" value="1"{% if (rules_enabled): %} checked="checked"{% endif %}
 				onchange="var r=document.getElementById('rules_row');if(r)r.style.display=this.checked?'block':'none';"/>
@@ -140,11 +140,11 @@
 				<label style="display:inline-block;min-width:10em">{{ _('Keyword exclude') }}</label>
 				<input type="text" name="keyword_exclude" value="{{ entityencode(ke, true) }}" style="width:60%"/>
 			</div>
-			<div class="cbi-section-descr" style="margin:0.25em 0">
+			<div class="cbi-section-descr substore-check-row" style="margin:0.25em 0">
 				<label style="display:inline-block;min-width:10em">{{ _('Dedup') }}</label>
 				<input type="checkbox" name="dedup" value="1"{% if (dedup): %} checked="checked"{% endif %}/>
 			</div>
-			<div class="cbi-section-descr" style="margin:0.25em 0">
+			<div class="cbi-section-descr substore-check-row" style="margin:0.25em 0">
 				<label style="display:inline-block;min-width:10em;vertical-align:top">{{ _('Protocol filter') }}</label>
 				{% for (let p in core.RULE_PROTOS): %}
 				<span class="substore-nowrap" style="margin-right:0.75em">
@@ -178,7 +178,7 @@
 			</span>
 		</div>
 		{% endif %}
-		<div class="cbi-page-actions">
+		<div class="cbi-page-actions substore-form-actions">
 			<input type="submit" class="cbi-button cbi-button-apply" value="{{ _('Save') }}"/>
 			<a class="cbi-button cbi-button-reset" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'list'), true) }}">{{ _('Back') }}</a>
 		</div>

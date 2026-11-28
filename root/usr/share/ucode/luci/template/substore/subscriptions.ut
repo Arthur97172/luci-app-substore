@@ -114,7 +114,7 @@
 			<div class="cbi-value-description">{{ _('Schedule') }}: {{ entityencode(it.cron_time ?? '', true) }}</div>
 			{% endif %}
 		</td>
-		<td class="cbi-value-description" style="word-break:break-all">
+		<td style="word-break:break-all">
 			{% if (it.combo): %}
 				{%
 					let combo_names = [];
@@ -162,31 +162,33 @@
 				{% endif %}
 			</div>
 		</td>
-		<td class="substore-actions">
-			{% if (it['local']): %}
-			<span class="cbi-button cbi-button-action" style="opacity:0.5;cursor:not-allowed">{{ _('Update') }}</span>
-			{% else %}
-			<form method="post" action="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'update'), true) }}" class="substore-inline-form">
-				<input type="hidden" name="token" value="{{ entityencode(token, true) }}"/>
-				<input type="hidden" name="id" value="{{ entityencode(it.id, true) }}"/>
-				<input type="submit" class="cbi-button cbi-button-action" value="{{ _('Update') }}"/>
-			</form>
-			{% endif %}
-			{% if (it.combo): %}
-			<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'combo'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Edit') }}</a>
-			{% elif (it['local']): %}
-			<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'localform'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Edit') }}</a>
-			{% else %}
-			<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'form'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Edit') }}</a>
-			{% endif %}
-			<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'nodes'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Nodes') }}</a>
-			<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'output'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Output') }}</a>
-			<form method="post" action="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'delete'), true) }}" class="substore-inline-form"
-			      onsubmit="return substore_confirm_delete_one()">
-				<input type="hidden" name="token" value="{{ entityencode(token, true) }}"/>
-				<input type="hidden" name="id" value="{{ entityencode(it.id, true) }}"/>
-				<input type="submit" class="cbi-button cbi-button-reset" value="{{ _('Delete') }}"/>
-			</form>
+		<td>
+			<div class="substore-actions">
+				{% if (it['local']): %}
+				<span class="cbi-button cbi-button-action" style="opacity:0.5;cursor:not-allowed">{{ _('Update') }}</span>
+				{% else %}
+				<form method="post" action="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'update'), true) }}" class="substore-inline-form">
+					<input type="hidden" name="token" value="{{ entityencode(token, true) }}"/>
+					<input type="hidden" name="id" value="{{ entityencode(it.id, true) }}"/>
+					<input type="submit" class="cbi-button cbi-button-action" value="{{ _('Update') }}"/>
+				</form>
+				{% endif %}
+				{% if (it.combo): %}
+				<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'combo'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Edit') }}</a>
+				{% elif (it['local']): %}
+				<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'localform'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Edit') }}</a>
+				{% else %}
+				<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'form'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Edit') }}</a>
+				{% endif %}
+				<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'nodes'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Nodes') }}</a>
+				<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'output'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Output') }}</a>
+				<form method="post" action="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'delete'), true) }}" class="substore-inline-form"
+				      onsubmit="return substore_confirm_delete_one()">
+					<input type="hidden" name="token" value="{{ entityencode(token, true) }}"/>
+					<input type="hidden" name="id" value="{{ entityencode(it.id, true) }}"/>
+					<input type="submit" class="cbi-button cbi-button-reset" value="{{ _('Delete') }}"/>
+				</form>
+			</div>
 		</td>
 	</tr>
 	{% endfor %}

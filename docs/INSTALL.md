@@ -1,6 +1,6 @@
 # Installation — luci-app-substore
 
-> 包名中的版本号需与 Makefile 的 `PKG_VERSION` / `PKG_RELEASE` 保持同步（当前 2.8.0-r1）。
+> 包名中的版本号需与 Makefile 的 `PKG_VERSION` / `PKG_RELEASE` 保持同步（当前 2.8.1-r1）。
 > 实际安装建议用文件通配符（翻译包版本不同名，见下）。
 
 **最低支持 OpenWrt / ImmortalWrt 24.10**（更早的版本不在支持范围内）。控制器与模板
@@ -29,7 +29,7 @@ apk add --allow-untrusted luci-i18n-substore-zh-cn_*.apk    # 25.12+
 ```
 
 该包的版本号由 `po/` 目录的提交时间推导（LuCI 的 `PKG_PO_VERSION`），
-与主包的 `2.8.0-r1` 不同名，按文件名通配安装即可。它会安装
+与主包的 `2.8.1-r1` 不同名，按文件名通配安装即可。它会安装
 `/usr/lib/lua/luci/i18n/substore.zh-cn.lmo`，并通过 uci-defaults 把
 `zh_cn` 加进 `luci.languages`；把 LuCI 语言切到「简体中文」即生效。
 

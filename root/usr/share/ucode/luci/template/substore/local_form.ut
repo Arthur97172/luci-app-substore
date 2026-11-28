@@ -87,7 +87,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="cbi-section-descr" style="margin:0.5em 0">
+		<div class="cbi-section-descr substore-check-row" style="margin:0.5em 0">
 			<label style="display:inline-block;min-width:10em">{{ _('Enable rules') }}</label>
 			<input type="checkbox" name="rules_enable" value="1"{% if (rules_enabled): %} checked="checked"{% endif %}
 				onchange="var r=document.getElementById('rules_row');if(r)r.style.display=this.checked?'block':'none';"/>
@@ -102,11 +102,11 @@
 				<label style="display:inline-block;min-width:10em">{{ _('Keyword exclude') }}</label>
 				<input type="text" name="keyword_exclude" value="{{ entityencode(ke, true) }}" style="width:60%"/>
 			</div>
-			<div class="cbi-section-descr" style="margin:0.25em 0">
+			<div class="cbi-section-descr substore-check-row" style="margin:0.25em 0">
 				<label style="display:inline-block;min-width:10em">{{ _('Dedup') }}</label>
 				<input type="checkbox" name="dedup" value="1"{% if (dedup): %} checked="checked"{% endif %}/>
 			</div>
-			<div class="cbi-section-descr" style="margin:0.25em 0">
+			<div class="cbi-section-descr substore-check-row" style="margin:0.25em 0">
 				<label style="display:inline-block;min-width:10em;vertical-align:top">{{ _('Protocol filter') }}</label>
 				{% for (let p in core.RULE_PROTOS): %}
 				<span class="substore-nowrap" style="margin-right:0.75em">
@@ -138,7 +138,7 @@
 			</span>
 		</div>
 		{% endif %}
-		<div class="cbi-page-actions">
+		<div class="cbi-page-actions substore-form-actions">
 			<input type="submit" class="cbi-button cbi-button-apply" value="{{ _('Save') }}"/>
 			<a class="cbi-button cbi-button-reset" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'list'), true) }}">{{ _('Back') }}</a>
 		</div>
@@ -159,7 +159,7 @@
 	var SUBSTORE_PROTOS = {{ js_protos }};
 	var SUBSTORE_PROTO_FIELDS = {{ js_proto_fields }};
 </script>
-<script src="{{ resource }}/substore/nodeform.js?v=2.8.0"></script>
+<script src="{{ resource }}/substore/nodeform.js?v=2.8.1"></script>
 <script>
 	// 切换导入模式：仅切换显示/禁用，不提交表单
 	function substore_local_switch(mode) {

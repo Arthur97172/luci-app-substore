@@ -49,7 +49,7 @@
 		<div class="cbi-section-descr substore-muted" style="margin:0.5em 0">
 			{{ _('Note: edits to this node are overwritten the next time the subscription is updated or re-saved.') }}
 		</div>
-		<div class="cbi-page-actions">
+		<div class="cbi-page-actions substore-form-actions">
 			<input type="submit" class="cbi-button cbi-button-apply" value="{{ _('Save') }}"/>
 			<a class="cbi-button cbi-button-reset" href="{{ entityencode(back_url, true) }}">{{ _('Back') }}</a>
 		</div>
@@ -67,7 +67,7 @@
 	var SUBSTORE_PROTO_FIELDS = {{ js_proto_fields }};
 	var NODE_EDIT_DATA = {{ js_node }};
 </script>
-<script src="{{ resource }}/substore/nodeform.js?v=2.8.0"></script>
+<script src="{{ resource }}/substore/nodeform.js?v=2.8.1"></script>
 <script>
 	function node_edit_prepare() {
 		var arr = collectNodes();

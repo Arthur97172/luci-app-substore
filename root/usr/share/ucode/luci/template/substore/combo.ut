@@ -57,7 +57,7 @@
 			<label style="display:inline-block;min-width:10em;vertical-align:top">{{ _('Source subscriptions') }}</label>
 			<div style="display:inline-block">
 				{% for (let x in srcs): %}
-				<div style="margin:0.25em 0">
+				<div class="substore-check-row" style="margin:0.25em 0">
 					<input type="checkbox" id="src_{{ entityencode(x.id, true) }}" name="src_{{ entityencode(x.id, true) }}" value="1"{% if (sel[x.id]): %} checked="checked"{% endif %}/>
 					<label for="src_{{ entityencode(x.id, true) }}">{{ entityencode(x.name ?? '', true) }}（{{ int(x.node_count ?? 0) }}）</label>
 				</div>
@@ -67,7 +67,7 @@
 				{% endif %}
 			</div>
 		</div>
-		<div class="cbi-section-descr" style="margin:0.5em 0">
+		<div class="cbi-section-descr substore-check-row" style="margin:0.5em 0">
 			<label style="display:inline-block;min-width:10em">{{ _('Enable rules') }}</label>
 			<input type="checkbox" name="rules_enable" value="1"{% if (rules_enabled): %} checked="checked"{% endif %}
 				onchange="var r=document.getElementById('rules_row');if(r)r.style.display=this.checked?'block':'none';"/>
@@ -82,11 +82,11 @@
 				<label style="display:inline-block;min-width:10em">{{ _('Keyword exclude') }}</label>
 				<input type="text" name="keyword_exclude" value="{{ entityencode(ke, true) }}" style="width:60%"/>
 			</div>
-			<div class="cbi-section-descr" style="margin:0.25em 0">
+			<div class="cbi-section-descr substore-check-row" style="margin:0.25em 0">
 				<label style="display:inline-block;min-width:10em">{{ _('Dedup') }}</label>
 				<input type="checkbox" name="dedup" value="1"{% if (dedup): %} checked="checked"{% endif %}/>
 			</div>
-			<div class="cbi-section-descr" style="margin:0.25em 0">
+			<div class="cbi-section-descr substore-check-row" style="margin:0.25em 0">
 				<label style="display:inline-block;min-width:10em;vertical-align:top">{{ _('Protocol filter') }}</label>
 				{% for (let p in core.RULE_PROTOS): %}
 				<span class="substore-nowrap" style="margin-right:0.75em">
@@ -114,7 +114,7 @@
 			<span class="substore-muted">{{ _('Nodes') }}: {{ int(it.node_count ?? 0) }} | {{ _('Last updated') }}: {{ view.fmt_time(it.last_update) }}</span>
 		</div>
 		{% endif %}
-		<div class="cbi-page-actions">
+		<div class="cbi-page-actions substore-form-actions">
 			<input type="submit" class="cbi-button cbi-button-apply" value="{{ _('Save') }}"/>
 			<a class="cbi-button cbi-button-reset" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'list'), true) }}">{{ _('Back') }}</a>
 		</div>
