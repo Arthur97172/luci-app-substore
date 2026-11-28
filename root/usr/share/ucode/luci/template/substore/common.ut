@@ -151,13 +151,17 @@
 		vertical-align: middle;
 	}
 
-	/* 操作列按钮多，窄屏下逐个换行；用 flex 让按钮按需折行并保持间距 */
+	/* 操作列按钮多，窄屏下逐个换行；用 flex 让按钮按需折行并保持间距。
+	   靠右排列，并显式留出右内边距 —— 各主题单元格自身的 padding 不一致，
+	   不写死这一点时按钮在 padding 较小的主题里会贴住卡片右缘。 */
 	.substore-actions {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: flex-end;
 		gap: .25em;
 		align-items: flex-start;
 		min-width: 10rem;
+		padding-inline-end: .5em;
 	}
 
 	.substore-actions form {
