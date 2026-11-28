@@ -174,7 +174,7 @@
 						onclick="substore_copy_link('{{ entityencode(it.id, true) }}')">{{ _('Copy') }}</button>
 				</div>
 			</div>
-			<div class="cbi-value-description">
+			<div id="linkhint_{{ entityencode(it.id, true) }}" class="cbi-value-description">
 				{% if (fmt_disabled): %}
 					{{ _('Update and parse nodes before choosing a format') }}
 				{% else %}
@@ -219,12 +219,19 @@
 
 	function substore_setlink(sel, id) {
 		var wrap = document.getElementById('linkwrap_' + id);
+		var hint = document.getElementById('linkhint_' + id);
 		if (!wrap) return;
-		if (!sel.value) { wrap.style.display = 'none'; return; }
+		if (!sel.value) {
+			wrap.style.display = 'none';
+			if (hint) hint.style.display = '';
+			return;
+		}
 		var inp = document.getElementById('link_' + id);
 		var base = sel.getAttribute('data-base') || '';
 		inp.value = base + encodeURIComponent(sel.value);
 		wrap.style.display = 'block';
+		// 链接和「复制」出现后，下方的「选择格式后生成订阅链接…」提示就多余了
+		if (hint) hint.style.display = 'none';
 	}
 
 	function substore_copy_link(id) {
