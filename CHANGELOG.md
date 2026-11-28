@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.9.0-r1] - 更新界面截图
+
+- 更新 README 中的界面截图（`screenshot.png`），与当前订阅列表一致：
+  「选择格式」独立成列、选定后显示订阅链接与「复制」、列宽固定不跳变
+- 本版无代码变更，仅同步截图与版本号
+
 ## [2.8.13-r1] - 卸载时清理 UCI 配置文件并注销 LuCI 登录
 
 - **卸载自动删除 `/etc/config/substore`**：包新增卸载钩子（apk 的
