@@ -767,3 +767,6 @@ msgstr "解析错误"
 
 msgid "Fail"
 msgstr "失败"
+
+msgid "Ping, TCPing and URL Test probe the node server directly from this router, not through the proxy; Clash measures delay through the proxy, so the numbers are not directly comparable. Placeholder nodes on 127.0.0.1 are reported as failed."
+msgstr "Ping / TCPing / URL 测试是从路由器直连探测节点服务器（不经过代理）；Clash 显示的是经由代理的延迟，两者不可直接比较。指向 127.0.0.1 的占位节点一律按失败处理。"

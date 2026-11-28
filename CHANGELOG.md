@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.2-r1] - 探测修复与列表按钮行留白
+
+- **TCPing 恒失败**：BusyBox 的 `nc` 没有 `-z` 选项，旧的 `nc -z -w` 在
+  OpenWrt / ImmortalWrt 上只会打印用法并失败。改用 curl 的
+  `%{time_connect}`（TCP 握手耗时）：节点端口不返回 HTTP 也算连通，
+  与 HTTP 状态无关；未安装 curl 时回退 wget（仅能测到 HTTP 层）
+- **`127.0.0.1` 占位假节点误报**：UA 不匹配时机场下发的占位节点全是
+  `127.0.0.1:1080`，从路由器本地探测必然「成功」（约 0ms），会把假节点
+  显示成最快的节点。探测目标现在拒绝本机 / 未指定地址，按失败处理
+- **探测语义说明**：节点页新增提示，README 同步说明 Ping / TCPing /
+  URL 测试是从路由器**直连探测**节点服务器，与 Clash Verge / OpenClash
+  经代理访问 `generate_204` 得出的延迟不是同一指标，数字不可直接比较
+- **订阅列表按钮行留白**：顶部「添加订阅链接 / 添加本地订阅 / 添加组合订阅 /
+  删除」按钮行补上下内边距。argon 的 `.cbi-section` 自带背景色但
+  padding 为 0，按钮原本紧贴卡片上下沿
+- **仓库不再发布 `docs/`**：设计文档只保留在本地开发目录，`.gitignore`
+  加入 `/docs/`；README / README.en.md 移除失效链接。`docs/` 原本就不参与
+  打包，构建与安装不受影响
+
 ## [2.8.1-r1] - 表单按钮留白与复选框 / 表格对齐修复
 
 修复 2.8.0-r1 在真机（argon 3.1.2）上发现的四处排版问题：

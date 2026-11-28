@@ -13,7 +13,7 @@
 ## 安装
 
 > 包名中的版本号必须与 [Makefile](Makefile) 的 `PKG_VERSION` / `PKG_RELEASE` 保持一致
-> （当前 `2.8.1-r1`）。
+> （当前 `2.8.2-r1`）。
 
 **最低支持 OpenWrt / ImmortalWrt 24.10**（更早的版本不在支持范围内）。
 后端自 2.8.0 起整体为 ucode，不再依赖 Lua 运行时。
@@ -63,7 +63,7 @@ make defconfig
 ```
 
 > 注意**不存在** `make package/luci-i18n-substore-zh-cn/compile` 这个目标 —— make 的
-> 目标按目录生成，不按包名（详见 [docs/BUILD.md](docs/BUILD.md)）。
+> 目标按目录生成，不按包名。
 
 `.ipk`（或 apk 构建下的 `.apk`）生成于 `bin/packages/.../` 下，按上面的方式安装即可。
 
@@ -105,7 +105,10 @@ make defconfig
 - 按订阅规则：关键词包含 / 排除、协议筛选、去重、重命名（精确匹配 / 正则 / 占位符模板）
 
 **网络探测**（节点页）
-- Ping（ICMP）、TCPing（TCP 连接）、URL 测试（HTTP），并行探测并显示成功数与平均延迟
+- Ping（ICMP）、TCPing（TCP 连接）、URL 测试（HTTP），并行探测并显示成功数与平均延迟。
+  三者都是**从路由器直连探测节点服务器**，与 Clash Verge / OpenClash 显示的
+  「经由代理访问 `generate_204`」的延迟不是同一指标，数字不可直接比较；
+  指向 `127.0.0.1` 的占位假节点一律按失败处理（避免本机探测必然「成功」的假象）
 
 **转换与输出**
 - 15 种输出格式：Plain JSON、Stash、Clash.Meta / Mihomo、Clash 原版、Surfboard、Surge、
@@ -150,8 +153,7 @@ make defconfig
 
 ## 已知限制
 
-以下均为**经代码级审计确认**的限制，是有意保留而非疏漏；每项「为何不改」的依据见
-[docs/LEGACY_ISSUES.md](docs/LEGACY_ISSUES.md)。
+以下均为**经代码级审计确认**的限制，是有意保留而非疏漏。
 
 - **混合格式文本导入会被拒绝** —— 本地粘贴的节点文本一次只能是一种格式
   （URI / Base64 / YAML / JSON / WireGuard `.conf`），同一种格式内可混用协议。
@@ -195,21 +197,14 @@ make defconfig
 │   │       ├── luci/menu.d/luci-app-substore.json
 │   │       └── rpcd/acl.d/luci-app-substore.json  # ACL 组（菜单 depends.acl 引用）
 │   └── www/luci-static/resources/substore/nodeform.js # 节点表单前端脚本
-├── po/zh_Hans/substore.po        # 简体中文翻译（编译为独立包 luci-i18n-substore-zh-cn）
-└── docs/                         # 设计与指南
+└── po/zh_Hans/substore.po        # 简体中文翻译（编译为独立包 luci-i18n-substore-zh-cn）
 ```
 
-## 文档
+## 更新日志
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 架构设计
-- [docs/PLAN.md](docs/PLAN.md) — 分阶段开发计划
-- [docs/BUILD.md](docs/BUILD.md) — 从 OpenWrt SDK / 源码树构建
-- [docs/INSTALL.md](docs/INSTALL.md) — 安装
-- [docs/SECURITY.md](docs/SECURITY.md) — 安全模型
-- [docs/TESTING.md](docs/TESTING.md) — 测试
-- [docs/UCODE_MIGRATION.md](docs/UCODE_MIGRATION.md) — `.htm` → `.ut`（ucode）迁移说明
 - [CHANGELOG.md](CHANGELOG.md) — 更新日志
-- [docs/LEGACY_ISSUES.md](docs/LEGACY_ISSUES.md) — 遗留缺陷汇总（待决定修复方案）
+
+设计与测试文档仅保留在本地开发目录，不随仓库发布，构建与安装均不依赖它们。
 
 ## 开发与测试
 
@@ -225,8 +220,8 @@ ucode -T -c /usr/share/ucode/luci/template/substore/*.ut
 /usr/bin/substore-cron.sh
 ```
 
-功能验证需在目标设备上逐页进行（订阅增删改、更新解析、节点筛选/编辑/探测、
-15 种输出、订阅链接拉取、cron），清单见 [docs/TESTING.md](docs/TESTING.md)。
+功能验证在目标设备上逐页进行：订阅增删改、更新解析、节点筛选 / 编辑 / 探测、
+15 种输出、订阅链接拉取、cron。
 
 ## 安全
 
@@ -246,7 +241,8 @@ DNS rebinding 的 TOCTOU 窗口）；wget 后端没有等价手段，**直接拒
 原因**，不会静默丢弃。**访问控制**：`luci-app-substore` ACL 组经 `menu.d` 的
 `depends.acl` 生效 —— 未获授权的 LuCI 用户看不到本应用入口，**直接访问 URL 也会
 被拒（403）**（依据：ucode dispatcher 在分发时校验路径上累积的 `depends.acl`，
-已从上游源码核实，并**已在设备上实测通过**）。授权方式见 [docs/SECURITY.md](docs/SECURITY.md)。
+已从上游源码核实，并**已在设备上实测通过**）。授权方式是把你希望可见的用户加入
+`luci-app-substore` ACL 组（组定义见 `root/usr/share/rpcd/acl.d/luci-app-substore.json`）。
 
 数据落盘权限：`/etc/substore` 目录 `0700`，`subscriptions.json` 与 `nodes/*.json`
 `0600`（前者含订阅 URL 与公开下载 token，后者含 uuid / 密码 / 私钥）——
@@ -255,8 +251,6 @@ DNS rebinding 的 TOCTOU 窗口）；wget 后端没有等价手段，**直接拒
 
 批量节点探测的并发上限为 16 个进程（`probe.MAX_PARALLEL`）：节点数由订阅内容决定，
 不限并发会把路由器的 fd / 进程额度打满，之后 `popen` 静默失败。
-
-详见 [docs/SECURITY.md](docs/SECURITY.md)。
 
 ## 许可证
 

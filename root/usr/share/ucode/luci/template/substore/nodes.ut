@@ -123,6 +123,9 @@
 		<button type="button" class="cbi-button" onclick="runProbe('tcping')">TCPing</button>
 		<button type="button" class="cbi-button" onclick="runProbe('url')">{{ _('URL Test') }}</button>
 	</div>
+	<p class="substore-muted" style="margin:0.5em 0">
+		{{ _('Ping, TCPing and URL Test probe the node server directly from this router, not through the proxy; Clash measures delay through the proxy, so the numbers are not directly comparable. Placeholder nodes on 127.0.0.1 are reported as failed.') }}
+	</p>
 </form>
 
 <!-- 勾选批量删除用的隐藏表单：JS 收集选中下标填入 idx（逗号分隔）后提交 -->

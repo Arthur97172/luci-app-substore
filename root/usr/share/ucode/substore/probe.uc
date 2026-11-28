@@ -1,6 +1,7 @@
 // probe.uc — 节点网络探测（Ping / TCPing / URL 测试）（纯 ucode，无 luci.* 依赖）
 // luci-app-substore
-// 依赖 busybox 内置工具：ping、nc、wget、cut（OpenWrt / ImmortalWrt 均内置）
+// 依赖 busybox 内置工具：ping、wget、cut；装了 curl 时 TCPing / URL 测试走 curl
+//（OpenWrt / ImmortalWrt 均内置前三者，curl 为可选增强）
 //
 // 原 Lua 版用多返回值（`cmd, parse`），ucode 函数只有一个返回值，内部构造
 // 探测任务的 build_url_job / build_job 改为返回数组 `[cmd, parse_fn]`，
@@ -35,6 +36,24 @@ function safe_host(host) {
 	// 合法主机名（RFC 1123 要求首字符为字母或数字）与 IP 都不会以 "-" 开头。
 	if (substr(host, 0, 1) == '-') return false;
 	return true;
+}
+
+// 本机 / 未指定地址：订阅里 UA 不匹配时机场下发的占位节点全是
+// 127.0.0.1:1080，从路由器探测必然「成功」（约 0ms），会把假节点显示成
+// 最快的节点。探测结果没有意义，一律按失败处理。
+function is_local_host(host) {
+	let h = lc(host);
+	if (h == 'localhost' || match(h, /\.localhost$/)) return true;
+	if (match(h, /^127\./)) return true;
+	if (h == '0.0.0.0' || h == '::' || h == '::1'
+	    || h == '0:0:0:0:0:0:0:0' || h == '0:0:0:0:0:0:0:1')
+		return true;
+	if (match(h, /^::ffff:127\./)) return true;
+	return false;
+}
+
+function target_ok(host) {
+	return safe_host(host) && !is_local_host(host);
 }
 
 // 构造 http URL：IPv6 字面量必须写成 [addr]:port，否则 "2001:db8::1:443" 不是合法 URL，
@@ -75,19 +94,19 @@ M.parse_delta = function(out) {
 	return null;
 };
 
-// URL 测试命令与解析（优先 curl 输出 time_total，回退 wget + uptime 差值）
-let url_tool = null;
-function detect_url_tool() {
-	if (url_tool == null) {
+// 可用 HTTP 工具检测（优先 curl，回退 busybox wget），TCPing / URL 测试共用
+let http_tool = null;
+function detect_http_tool() {
+	if (http_tool == null) {
 		let f = popen('command -v curl >/dev/null 2>&1 && echo curl || echo wget');
-		url_tool = util.trim(f ? (f.read('all') ?? 'wget') : 'wget');
+		http_tool = util.trim(f ? (f.read('all') ?? 'wget') : 'wget');
 		if (f) f.close();
 	}
-	return url_tool;
+	return http_tool;
 }
 
 function build_url_job(url) {
-	if (detect_url_tool() == 'curl') {
+	if (detect_http_tool() == 'curl') {
 		let cmd = 'curl -s -o /dev/null --connect-timeout ' + M.TIMEOUT + ' --max-time ' + M.TIMEOUT
 			+ " -w '%{http_code} %{time_total}' " + q(url) + ' 2>/dev/null';
 		return [cmd, function(out) {
@@ -104,10 +123,34 @@ function build_url_job(url) {
 	return [cmd, M.parse_delta];
 }
 
+// TCP 连通测试（TCPing）：取 curl 的 %{time_connect}（TCP 握手耗时）。
+// 节点端口一般不是 HTTP 服务，curl 握手成功后读不到 HTTP 响应，http_code 为
+// 000 —— 只要 time_connect > 0 就说明 TCP 已连通，与 HTTP 状态无关。
+//
+// 不用 `nc -z`：BusyBox 的 nc 没有 -z（实测直接打印用法），旧写法在 OpenWrt
+// / ImmortalWrt 上恒为失败，这正是 TCPing 结果与客户端差距巨大的原因之一。
+function build_tcp_job(url) {
+	if (detect_http_tool() == 'curl') {
+		let cmd = 'curl -s -o /dev/null --connect-timeout ' + M.TIMEOUT + ' --max-time ' + M.TIMEOUT
+			+ " -w '%{time_connect} %{http_code}' " + q(url) + ' 2>/dev/null';
+		return [cmd, function(out) {
+			let m = match(util.trim(out ?? ''), /^([0-9.]+)[[:space:]]+([0-9]+)$/);
+			if (!m) return null;
+			let t = +m[1];
+			return (!isnan(t) && t > 0) ? t * 1000 : null;
+		}];
+	}
+	// 没有 curl 时只能借 wget 做 HTTP 层计时（BusyBox nc 也无 -z）：
+	// 不响应 HTTP 的节点会显示失败，这是缺 curl 时的能力上限。
+	let cmd = "a=$(cut -d' ' -f1 /proc/uptime); if wget -q -T " + M.TIMEOUT + ' -O /dev/null ' + q(url)
+		+ ' 2>/dev/null; then b=$(cut -d\' \' -f1 /proc/uptime); echo "$a $b"; fi';
+	return [cmd, M.parse_delta];
+}
+
 // 单节点探测（串行，便于单测）。返回延迟 ms（number）或 nil（失败/超时）
 M.ping = function(server) {
 	server = util.trim(server ?? '');
-	if (!safe_host(server)) return null;
+	if (!target_ok(server)) return null;
 	let f = popen('ping -c 1 -W ' + M.TIMEOUT + ' ' + q(server) + ' 2>/dev/null');
 	let out = f ? (f.read('all') ?? '') : '';
 	if (f) f.close();
@@ -117,19 +160,18 @@ M.ping = function(server) {
 M.tcping = function(server, port) {
 	server = util.trim(server ?? '');
 	port = safe_port(port);
-	if (!safe_host(server) || !port) return null;
-	let cmd = "a=$(cut -d' ' -f1 /proc/uptime); if nc -z -w " + M.TIMEOUT + ' ' + q(server) + ' ' + port
-		+ ' >/dev/null 2>&1; then b=$(cut -d\' \' -f1 /proc/uptime); echo "$a $b"; fi';
+	if (!target_ok(server) || !port) return null;
+	let [cmd, parse] = build_tcp_job(http_url(server, port));
 	let f = popen(cmd);
 	let out = f ? (f.read('all') ?? '') : '';
 	if (f) f.close();
-	return M.parse_delta(out);
+	return parse(out);
 };
 
 M.url_test = function(server, port) {
 	server = util.trim(server ?? '');
 	port = safe_port(port);
-	if (!safe_host(server) || !port) return null;
+	if (!target_ok(server) || !port) return null;
 	let url = http_url(server, port);
 	let [cmd, parse] = build_url_job(url);
 	let f = popen(cmd);
@@ -141,16 +183,14 @@ M.url_test = function(server, port) {
 // 为单个节点构造探测任务：返回 [cmd, parse] 或 nil
 function build_job(mode, server, port) {
 	server = util.trim(server ?? '');
-	if (!safe_host(server)) return null;
+	if (!target_ok(server)) return null;
 	if (mode == 'ping') {
 		return ['ping -c 1 -W ' + M.TIMEOUT + ' ' + q(server) + ' 2>/dev/null', M.parse_ping];
 	}
 	else if (mode == 'tcping') {
 		port = safe_port(port);
 		if (!port) return null;
-		let cmd = "a=$(cut -d' ' -f1 /proc/uptime); if nc -z -w " + M.TIMEOUT + ' ' + q(server) + ' ' + port
-			+ ' >/dev/null 2>&1; then b=$(cut -d\' \' -f1 /proc/uptime); echo "$a $b"; fi';
-		return [cmd, M.parse_delta];
+		return build_tcp_job(http_url(server, port));
 	}
 	else if (mode == 'url') {
 		port = safe_port(port);
