@@ -45,6 +45,41 @@ M.fmt_time = function(ts) {
 	return sprintf('%04d-%02d-%02d %02d:%02d', t.year, t.mon, t.mday, t.hour, t.min);
 };
 
+// 按字符（UTF-8 码点）截断，超过 max 个字符时保留前 max-1 个再加省略号，
+// 结果正好 max 个字符；未超长时原样返回，调用方据此决定要不要加 title。
+//
+// 不能用 length()/substr() 直接做：ucode 里两者都按字节计数，中文名称
+// “30 个字符”会变成 10 个字，还可能在半个汉字处切断出现乱码。
+M.truncate_chars = function(s, max) {
+	s = (s == null) ? '' : `${s}`;
+
+	if (max <= 0)
+		return '';
+
+	const n = length(s);
+	let chars = 0;
+	let keep = n;        // 保留前 max-1 个字符时的字节长度
+	let i = 0;
+
+	while (i < n) {
+		const b = ord(substr(s, i, 1));
+
+		// 0xxxxxxx 或 11xxxxxx：一个字符的起始字节（10xxxxxx 是续字节）
+		if (b < 0x80 || b >= 0xC0) {
+			if (chars == max - 1)
+				keep = i;
+			chars++;
+		}
+
+		i++;
+	}
+
+	if (chars <= max)
+		return s;
+
+	return substr(s, 0, keep) + '…';
+};
+
 // 序列化成可安全嵌进 <script> 的 JSON 字面量。
 //
 // 编码用 sprintf('%J')，不是 json()：ucode 里 json() 只负责**解析**

@@ -171,6 +171,16 @@
 		margin: 0;
 	}
 
+	/* 「操作」列只占按钮组本身的宽度（表格自动布局里 width:1% 即「收缩到内容」）。
+	   不写它时浏览器把多余宽度按比例分给每一列，「操作」列会比按钮组宽出七八十
+	   像素：按钮仍靠右，左边空出的这一截就变成了「复制」与「更新」之间的间隙。
+	   收缩后多出的宽度回到其他列，「订阅链接」列随之变宽，链接和「复制」自然
+	   贴近右侧的「操作」列（按钮组依旧贴住卡片右缘）。 */
+	table.cbi-section-table th.substore-col-actions,
+	table.cbi-section-table td.substore-col-actions {
+		width: 1%;
+	}
+
 	/* 列表页按钮行本身带 .cbi-section（argon 给 section 上背景色但 padding 为 0），
 	   按钮会紧贴卡片上下沿、第一个按钮顶格；补出四周留白。 */
 	.substore-page-actions {

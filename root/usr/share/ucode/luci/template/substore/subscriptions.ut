@@ -86,7 +86,7 @@
 		<th>{{ _('Status') }}</th>
 		<th>{{ _('Select format') }}</th>
 		<th>{{ _('Subscription link') }}</th>
-		<th>{{ _('Actions') }}</th>
+		<th class="substore-col-actions">{{ _('Actions') }}</th>
 	</tr>
 
 	{% for (let it in items): %}
@@ -113,11 +113,21 @@
 		// 或解析结果为空的订阅，转出来的内容必然是空的。
 		const fmt_disabled = node_count <= 0;
 		const cron_on = (it.cron_enable == true || it.cron_enable == '1');
+
+		// 名称过长会把「名称」列撑宽；只显示前 30 个字符（含省略号），
+		// 完整名称放进 title，悬停查看。没超过 30 个字符时不加 title。
+		const name_full = `${it.name ?? ''}`;
+		const name_show = view.truncate_chars(name_full, 30);
+		const name_long = (name_show != name_full);
 	-%}
 	<tr class="cbi-section-table-row">
 		<td><input type="checkbox" class="sub-check" value="{{ entityencode(it.id, true) }}"/></td>
 		<td>
-			{{ entityencode(it.name ?? '', true) }}
+			{% if (name_long): %}
+			<span title="{{ entityencode(name_full, true) }}">{{ entityencode(name_show, true) }}</span>
+			{% else %}
+			{{ entityencode(name_show, true) }}
+			{% endif %}
 			{% if (cron_on): %}
 			<div class="cbi-value-description">{{ _('Schedule') }}: {{ entityencode(it.cron_time ?? '', true) }}</div>
 			{% endif %}
@@ -129,9 +139,15 @@
 					if (type(it.sources) == 'array')
 						for (let sid in it.sources)
 							push(combo_names, name_by_id[sid] ?? sid);
+
+					// 来源名称串超过 40 个字符时只显示前 40 个（含省略号），
+					// 完整内容放进 title；与「远程订阅」的悬停方式一致。
+					const combo_full = join(' + ', combo_names);
+					const combo_show = view.truncate_chars(combo_full, 40);
+					const combo_long = (combo_show != combo_full);
 				-%}
 				<span class="substore-accent">[{{ _('Combination') }}]</span>
-				<span class="substore-muted">{{ entityencode(join(' + ', combo_names), true) }}</span>
+				<span class="substore-muted"{% if (combo_long): %} title="{{ entityencode(combo_full, true) }}"{% endif %}>{{ entityencode(combo_show, true) }}</span>
 			{% elif (it['local']): %}
 				<span class="substore-accent">[{{ _('Local') }}]</span>
 			{% else %}
@@ -162,7 +178,11 @@
 		</td>
 		<td>
 			<div id="linkwrap_{{ entityencode(it.id, true) }}" style="display:none">
-				<div style="display:flex;gap:0.25em;align-items:center">
+				{#
+					链接与「复制」靠右对齐：输入框有最大宽度，列再宽时
+					多余空间留在左侧，按钮贴近右侧的「操作」列。
+				-#}
+				<div style="display:flex;gap:0.25em;align-items:center;justify-content:flex-end">
 					{#
 						输入框默认的固有宽度（约 size=20）会成为本列的最小内容宽度，
 						展开链接后整表被撑出卡片右缘；size="1" 加上 width:0 让输入框
@@ -182,7 +202,7 @@
 				{% endif %}
 			</div>
 		</td>
-		<td>
+		<td class="substore-col-actions">
 			<div class="substore-actions">
 				{% if (it['local']): %}
 				<span class="cbi-button cbi-button-action" style="opacity:0.5;cursor:not-allowed">{{ _('Update') }}</span>
