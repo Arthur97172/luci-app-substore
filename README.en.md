@@ -11,7 +11,7 @@ group them, then re-emit them in a format your client can consume.
 ## Installation
 
 > The version in the package name must match `PKG_VERSION` / `PKG_RELEASE` in the
-> [Makefile](Makefile) (currently `2.8.3-r1`).
+> [Makefile](Makefile) (currently `2.8.4-r1`).
 
 **Minimum supported: OpenWrt / ImmortalWrt 24.10** (older releases are out of scope).
 The backend is pure ucode since 2.8.0 and no longer depends on the Lua runtime.
@@ -77,7 +77,11 @@ it as described above.
   update time and error messages
 - **Batch delete**: tick one or more subscriptions (the header checkbox selects
   all) and hit Delete to remove them in one go; with nothing ticked, Delete
-  removes nothing
+  removes nothing. Rows no longer carry their own Delete button — to remove a
+  single subscription, tick it and hit Delete at the top
+- **Clear subscriptions**: the button next to Delete removes every subscription
+  and its node data after a confirmation (cron entries and combination sources
+  are cleaned up too); it is disabled while the list is empty
 - Remaining traffic / expiry per subscription (parsed from the `subscription-userinfo`
   response header)
 - **Subscription proxy**: fetch through `http` / `https` / `socks4` / `socks5` /

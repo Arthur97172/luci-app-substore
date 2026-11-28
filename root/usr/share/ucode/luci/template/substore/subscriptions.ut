@@ -35,9 +35,9 @@
 
 	// 服务端按系统语言翻译后注入 JS（JS 里的 _() 不保证拿到应用自己的 .lmo）
 	const js_i18n = view.jsq({
-		del_one: _('Delete this subscription?'),
 		del_sel: _('Delete selected subscriptions?'),
-		sel_first: _('Please select subscriptions first')
+		sel_first: _('Please select subscriptions first'),
+		clear_all: _('Clear all subscriptions? Every subscription and its nodes will be deleted, and this cannot be undone')
 	});
 -%}
 <h2>{{ _('Subscriptions') }}</h2>
@@ -58,11 +58,18 @@
 	<a class="cbi-button cbi-button-add" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'localform'), true) }}">{{ _('Add local subscription') }}</a>
 	<a class="cbi-button cbi-button-add" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'combo'), true) }}">{{ _('Add combination') }}</a>
 	<button type="button" class="cbi-button cbi-button-reset" onclick="substore_delete_selected()">{{ _('Delete') }}</button>
+	{% if (length(items) > 0): %}
+	<button type="button" class="cbi-button cbi-button-reset" onclick="substore_clear_all()">{{ _('Clear subscriptions') }}</button>
+	{% else %}
+	<button type="button" class="cbi-button cbi-button-reset" disabled="disabled"
+		style="opacity:0.5;cursor:not-allowed">{{ _('Clear subscriptions') }}</button>
+	{% endif %}
 </div>
 
 {#
-	批量删除用的隐藏表单：JS 把选中订阅的 id 收集到 id（逗号分隔）后提交。
-	必须放在表格外面 —— 每一行里已经各有一个删除表单，HTML 不允许表单嵌套。
+	删除 / 清空订阅共用的隐藏表单：JS 把要删的 id（逗号分隔）收集到 id 后提交。
+	顶部的「删除」删勾选的行，「清空订阅」提交列表里的全部 id；行内不再有
+	单独的删除按钮（单个订阅勾选后点顶部「删除」即可）。
 -#}
 <form id="batch_delete_form" method="post" action="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'delete'), true) }}" style="display:none">
 	<input type="hidden" name="token" value="{{ entityencode(token, true) }}"/>
@@ -182,12 +189,6 @@
 				{% endif %}
 				<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'nodes'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Nodes') }}</a>
 				<a class="cbi-button cbi-button-apply" href="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'output'), true) }}?id={{ entityencode(http.urlencode(it.id), true) }}">{{ _('Output') }}</a>
-				<form method="post" action="{{ entityencode(dispatcher.build_url('admin', 'services', 'substore', 'delete'), true) }}" class="substore-inline-form"
-				      onsubmit="return substore_confirm_delete_one()">
-					<input type="hidden" name="token" value="{{ entityencode(token, true) }}"/>
-					<input type="hidden" name="id" value="{{ entityencode(it.id, true) }}"/>
-					<input type="submit" class="cbi-button cbi-button-reset" value="{{ _('Delete') }}"/>
-				</form>
 			</div>
 		</td>
 	</tr>
@@ -220,10 +221,6 @@
 		document.execCommand('copy');
 	}
 
-	function substore_confirm_delete_one() {
-		return confirm(SUBSTORE_I18N.del_one);
-	}
-
 	function substore_toggle_all(el) {
 		var boxes = document.querySelectorAll('.sub-check');
 		for (var i = 0; i < boxes.length; i++) boxes[i].checked = el.checked;
@@ -234,6 +231,20 @@
 		// 一个都没勾选时什么都不删（否则「删除」会变成「清空全部」）。
 		if (boxes.length === 0) { alert(SUBSTORE_I18N.sel_first); return; }
 		if (!confirm(SUBSTORE_I18N.del_sel)) return;
+		var ids = [];
+		for (var i = 0; i < boxes.length; i++) ids.push(boxes[i].value);
+		var form = document.getElementById('batch_delete_form');
+		form.elements['id'].value = ids.join(',');
+		form.submit();
+	}
+
+	// 清空订阅：提交列表里的全部 id，走与「删除」相同的服务端流程
+	// （逐条 core.remove：剪除组合来源、删节点文件、重写 cron）。
+	function substore_clear_all() {
+		var boxes = document.querySelectorAll('.sub-check');
+		// 列表为空时服务端已把按钮置灰；这里只是兜底，不做任何提示。
+		if (boxes.length === 0) return;
+		if (!confirm(SUBSTORE_I18N.clear_all)) return;
 		var ids = [];
 		for (var i = 0; i < boxes.length; i++) ids.push(boxes[i].value);
 		var form = document.getElementById('batch_delete_form');
